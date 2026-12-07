@@ -362,13 +362,13 @@ ALERTS_RPC=https://backup-rpc-url.com npm run alerts
 - Emergency: Slack #emergency
 - Operations: Slack #operations
 - Security: Slack #security (private)
-- On-Call: PagerDuty
+- On-call: none configured
 
 **External**:
 - Twitter: @FolkCompute
 - Discord: #announcements
 - Telegram: @FolkCompute_Official
-- Email: security@folkcompute.io
+- Email placeholder: security@folkcompute.com (not a staffed inbox; no bug bounty)
 
 ---
 

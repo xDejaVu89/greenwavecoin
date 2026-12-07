@@ -229,14 +229,12 @@ Already configured in `hardhat.config.ts`:
 ## Support & Resources
 
 **Documentation:**
-- Start: `PRE_DEPLOYMENT_GUIDE.md` ← **Step-by-step walkthrough**
-- Reference: `LAUNCH_READY.md` ← **Complete guide**
-- Operations: `docs/OPERATIONS_RUNBOOK.md`
+- Current overview: `README.md` and `SECURITY.md`
+- Archived GreenWaveCoin (LEGACY_GWC) launch notes: `legacy/gwc/docs/`
+- Operations notes: `docs/OPERATIONS_RUNBOOK.md` (not a staffed on-call process)
 
 **Getting Help:**
-- Security: security@folkcompute.io (DO NOT post publicly)
-- General: hello@folkcompute.io
-- Bug Bounty: bounty@folkcompute.io
+- Security placeholder: security@folkcompute.com (mailbox not set up; no bug bounty)
 
 **External Resources:**
 - Hardhat Docs: https://hardhat.org/
