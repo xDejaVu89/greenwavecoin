@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useWalletStore } from '../store/wallet';
-import { getGWCBalance } from '../utils/contracts';
+import { getFLKCBalance } from '../utils/contracts';
 import { FAHRewardsCard } from '../components/FAHRewardsCard';
 
 function Dashboard() {
   const { address, provider, chainId } = useWalletStore();
-  const [gwcBalance, setGwcBalance] = useState<string>('0');
+  const [flkcBalance, setFlkcBalance] = useState<string>('0');
   const [isLoadingBalance, setIsLoadingBalance] = useState(false);
 
   useEffect(() => {
@@ -19,8 +19,8 @@ function Dashboard() {
     
     setIsLoadingBalance(true);
     try {
-      const balance = await getGWCBalance(provider, address, chainId);
-      setGwcBalance(balance);
+      const balance = await getFLKCBalance(provider, address, chainId);
+      setFlkcBalance(balance);
     } catch (error) {
       console.error('Failed to load balances:', error);
     } finally {
@@ -33,9 +33,9 @@ function Dashboard() {
       <h2>Dashboard</h2>
       <div style={{ marginTop: '2rem' }}>
         <div style={{ marginBottom: '1rem', padding: '1rem', background: '#1a1f3a', borderRadius: '8px' }}>
-          <h3>GWC Balance</h3>
+          <h3>FLKC Balance</h3>
           <p style={{ fontSize: '2rem', color: '#4ade80' }}>
-            {isLoadingBalance ? '...' : parseFloat(gwcBalance).toFixed(4)} GWC
+            {isLoadingBalance ? '...' : parseFloat(flkcBalance).toFixed(4)} FLKC
           </p>
           {address && (
             <button

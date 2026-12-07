@@ -1,7 +1,7 @@
 # Backend Coordinator Project Setup
 
 ## Project Overview
-Node.js TypeScript backend server for GreenWaveCoin compute reward coordination with Express API, Postgres database, Redis queue, Merkle tree generation, and reward epoch management.
+Node.js TypeScript backend server for FolkCompute compute reward coordination with Express API, Postgres database, Redis queue, Merkle tree generation, and reward epoch management.
 
 ## Setup Steps
 

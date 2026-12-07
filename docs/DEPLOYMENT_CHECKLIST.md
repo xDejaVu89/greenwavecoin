@@ -1,6 +1,6 @@
 # Deployment Readiness Checklist
 
-This checklist prepares GreenWaveCoin for mainnet deployment.
+This checklist prepares FolkCompute for mainnet deployment.
 
 Pre-deployment
 --------------

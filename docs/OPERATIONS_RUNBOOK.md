@@ -1,4 +1,4 @@
-# GreenWaveCoin Monitoring & Operations Runbook
+# FolkCompute Monitoring & Operations Runbook
 
 **Version**: 1.0  
 **Last Updated**: November 7, 2025  
@@ -19,7 +19,7 @@
 
 ## Overview
 
-This runbook provides operational procedures for monitoring and maintaining GreenWaveCoin in production.
+This runbook provides operational procedures for monitoring and maintaining FolkCompute in production.
 
 ### Key Metrics to Monitor
 
@@ -27,7 +27,7 @@ This runbook provides operational procedures for monitoring and maintaining Gree
 |--------|--------------|-----------------|-------------------|
 | Transfer Volume | Variable | >10% of supply/hour | >25% of supply/hour |
 | Treasury Balance | Growing | <5% of supply | <1% of supply |
-| Staking Pool Balance | Growing | <10k GWC | <1k GWC |
+| Staking Pool Balance | Growing | <10k FLKC | <1k FLKC |
 | Flash Protection Triggers | <10/hour | >50/hour | >100/hour |
 | Failed Transactions | <1% | >5% | >10% |
 | Contract Upgrades | 0 | Any unscheduled | Any |
@@ -46,7 +46,7 @@ This runbook provides operational procedures for monitoring and maintaining Gree
 cp .env.example .env
 
 # 2. Set monitoring variables
-PROXY_ADDRESS=0x... # Your deployed GreenWaveCoin proxy
+PROXY_ADDRESS=0x... # Your deployed FolkCompute proxy
 MONITOR_RPC=https://... # Your RPC endpoint
 MONITOR_PORT=3000
 
@@ -65,7 +65,7 @@ npm run monitor
 **PM2 Setup** (recommended):
 ```bash
 npm install -g pm2
-pm2 start npm --name "gwc-monitor" -- run monitor
+pm2 start npm --name "flkc-monitor" -- run monitor
 pm2 save
 pm2 startup
 ```
@@ -79,7 +79,7 @@ pm2 startup
 # Configure webhooks in .env
 DISCORD_WEBHOOK=https://discord.com/api/webhooks/...
 SLACK_WEBHOOK=https://hooks.slack.com/services/...
-ALERT_THRESHOLD_TOKENS=1000 # Alert on transfers ≥ 1000 GWC
+ALERT_THRESHOLD_TOKENS=1000 # Alert on transfers ≥ 1000 FLKC
 ```
 
 **Start**:
@@ -87,7 +87,7 @@ ALERT_THRESHOLD_TOKENS=1000 # Alert on transfers ≥ 1000 GWC
 npm run alerts
 
 # Or with PM2:
-pm2 start npm --name "gwc-alerts" -- run alerts
+pm2 start npm --name "flkc-alerts" -- run alerts
 ```
 
 **Alert Types**:
@@ -104,17 +104,17 @@ pm2 start npm --name "gwc-alerts" -- run alerts
 ### Transfer Alerts
 
 **Large Transfer (Yellow)**:
-- Amount: ≥ 1,000 GWC
+- Amount: ≥ 1,000 FLKC
 - Action: Log and review
 - Response Time: Within 1 hour
 
 **Massive Transfer (Orange)**:
-- Amount: ≥ 10,000 GWC (1% of supply)
+- Amount: ≥ 10,000 FLKC (1% of supply)
 - Action: Immediate review
 - Response Time: Within 15 minutes
 
 **Critical Transfer (Red)**:
-- Amount: ≥ 100,000 GWC (10% of supply)
+- Amount: ≥ 100,000 FLKC (10% of supply)
 - Action: Emergency team notification
 - Response Time: Immediate
 
@@ -152,12 +152,12 @@ pm2 start npm --name "gwc-alerts" -- run alerts
 ### Staking Pool
 
 **Low Reward Pool (Warning)**:
-- Balance: <10,000 GWC
+- Balance: <10,000 FLKC
 - Action: Schedule reward pool top-up
 - Response Time: Within 24 hours
 
 **Critical Reward Pool**:
-- Balance: <1,000 GWC
+- Balance: <1,000 FLKC
 - Action: Emergency top-up via governance
 - Response Time: Within 4 hours
 
@@ -362,13 +362,13 @@ ALERTS_RPC=https://backup-rpc-url.com npm run alerts
 - Emergency: Slack #emergency
 - Operations: Slack #operations
 - Security: Slack #security (private)
-- On-Call: PagerDuty
+- On-call: none configured
 
 **External**:
-- Twitter: @GreenWaveCoin
+- Twitter: @FolkCompute
 - Discord: #announcements
-- Telegram: @GreenWaveCoin_Official
-- Email: security@greenwavecoin.io
+- Telegram: @FolkCompute_Official
+- Email placeholder: security@folkcompute.com (not a staffed inbox; no bug bounty)
 
 ---
 
@@ -385,7 +385,7 @@ ALERTS_RPC=https://backup-rpc-url.com npm run alerts
 ```bash
 curl -X POST $DISCORD_WEBHOOK \
   -H "Content-Type: application/json" \
-  -d '{"content": "Test alert from GreenWaveCoin monitoring"}'
+  -d '{"content": "Test alert from FolkCompute monitoring"}'
 ```
 
 ### Slack Webhook Setup
@@ -400,7 +400,7 @@ curl -X POST $DISCORD_WEBHOOK \
 ```bash
 curl -X POST $SLACK_WEBHOOK \
   -H "Content-Type: application/json" \
-  -d '{"text": "Test alert from GreenWaveCoin monitoring"}'
+  -d '{"text": "Test alert from FolkCompute monitoring"}'
 ```
 
 ### Webhook Rotation
@@ -422,7 +422,7 @@ curl -X POST $SLACK_WEBHOOK \
 ### Common Issues and Solutions
 
 **Issue**: Monitoring service crashed  
-**Solution**: `pm2 restart gwc-monitor`  
+**Solution**: `pm2 restart flkc-monitor`  
 **Prevention**: Set up PM2 auto-restart
 
 **Issue**: Webhook not receiving alerts  
@@ -435,7 +435,7 @@ curl -X POST $SLACK_WEBHOOK \
 
 **Issue**: Staking pool running low  
 **Solution**: Create governance proposal to top up  
-**Prevention**: Set up automated alerts at 20k GWC threshold
+**Prevention**: Set up automated alerts at 20k FLKC threshold
 
 ### Useful Commands
 
@@ -458,8 +458,8 @@ npm run slither
 
 ### Log Files
 
-- Monitor logs: `~/.pm2/logs/gwc-monitor-out.log`
-- Alert logs: `~/.pm2/logs/gwc-alerts-out.log`
+- Monitor logs: `~/.pm2/logs/flkc-monitor-out.log`
+- Alert logs: `~/.pm2/logs/flkc-alerts-out.log`
 - Incident log: `docs/incidents/YYYY-MM-DD.md`
 - Operations log: `docs/operations/YYYY-MM.md`
 

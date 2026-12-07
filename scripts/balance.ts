@@ -11,7 +11,7 @@ async function main() {
 
   const tokenAddress = process.env.TOKEN_ADDRESS;
   if (!tokenAddress) {
-    console.error("Set TOKEN_ADDRESS in your .env to the deployed GreenWaveCoin contract address.");
+    console.error("Set TOKEN_ADDRESS in your .env to the deployed FolkCompute contract address.");
     process.exit(1);
   }
 

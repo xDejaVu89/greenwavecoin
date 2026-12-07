@@ -1,7 +1,7 @@
 # Folding@Home Integration - Implementation Complete
 
 ## Overview
-GreenWaveCoin desktop app now integrates with Folding@Home (FAH), allowing users to contribute to scientific research (protein folding for disease research) and earn GWC tokens as rewards.
+FolkCompute desktop app now integrates with Folding@Home (FAH), allowing users to contribute to scientific research (protein folding for disease research) and earn FLKC tokens as rewards.
 
 ## What Changed
 
@@ -45,7 +45,7 @@ Complete redesign with FAH-specific features:
   - Running/Stopped status badge
   - Work units count
   - FAH points earned
-  - Estimated GWC rewards (1 GWC per 1000 FAH points)
+  - Estimated FLKC rewards (1 FLKC per 1000 FAH points)
   - Current project ID
   - Progress bar for current work unit
 - **Configuration panel** (shown when not running):
@@ -61,7 +61,7 @@ Complete redesign with FAH-specific features:
 - **Educational info**: Explains what Folding@Home does and reward rate
 
 ## Reward Model
-- **Rate**: 1 GWC token per 1,000 FAH points
+- **Rate**: 1 FLKC token per 1,000 FAH points
 - **Tracking**: FAH points tracked from log parsing
 - **Backend verification**: (TODO) Backend will verify FAH work units via FAH API before distributing rewards
 
@@ -85,14 +85,14 @@ Complete redesign with FAH-specific features:
    - Current project being folded
    - Progress percentage with visual bar
    - FAH points accumulating
-   - Estimated GWC rewards
+   - Estimated FLKC rewards
 7. User can pause or stop at any time
 
 ### Reward Claiming
 (TODO - Backend integration needed)
 1. Backend monitors FAH API for completed work units
 2. Backend verifies user's FAH username matches wallet
-3. Backend calculates GWC rewards (points / 1000)
+3. Backend calculates FLKC rewards (points / 1000)
 4. Backend generates Merkle proof and stores in escrow
 5. User claims rewards via Dashboard
 
@@ -116,7 +116,7 @@ FAHClient.exe
 - **Completion**: Triggers when "Final credit estimate" appears
 
 ### FAH Client Paths (Windows)
-1. `%APPDATA%\greenwavecoin-desktop\fah\FAHClient.exe` (app-managed)
+1. `%APPDATA%\folkcompute-desktop\fah\FAHClient.exe` (app-managed)
 2. `C:\Program Files (x86)\FAHClient\FAHClient.exe` (system-wide)
 3. `C:\Program Files\FAHClient\FAHClient.exe` (system-wide)
 
@@ -150,7 +150,7 @@ FAHClient.exe
 
 ### Prerequisites
 - Windows PC with Folding@Home client installed
-- GreenWaveCoin desktop app built and running
+- FolkCompute desktop app built and running
 
 ### Test Cases
 1. ✅ App detects FAH installation status
@@ -196,14 +196,14 @@ The Folding@Home integration is now **fully implemented in the desktop app**. Us
 - Configure FAH settings
 - Start/pause/stop folding
 - Track progress and points
-- See estimated GWC rewards
+- See estimated FLKC rewards
 
 Next phase is **backend verification** and **reward distribution** via smart contracts.
 
 ## Reward Distribution Flow (Planned)
 ```
 User Folds → FAH Logs Progress → App Parses Stats → Backend Verifies via FAH API
-    → Backend Calculates GWC Reward → Merkle Proof Generated → Escrow Updated
+    → Backend Calculates FLKC Reward → Merkle Proof Generated → Escrow Updated
     → User Claims via Dashboard → Tokens Transferred to Wallet
 ```
 

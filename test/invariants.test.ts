@@ -1,6 +1,6 @@
 import { expect } from "chai";
 import { ethers, upgrades } from "hardhat";
-import { GreenWaveCoin, GreenWaveStaking } from "../typechain-types";
+import { FolkCompute, FolkComputeStaking } from "../typechain-types";
 import { SignerWithAddress } from "@nomicfoundation/hardhat-ethers/signers";
 
 /**
@@ -14,32 +14,32 @@ import { SignerWithAddress } from "@nomicfoundation/hardhat-ethers/signers";
  */
 
 describe("Invariant Tests", function () {
-  let token: GreenWaveCoin;
-  let staking: GreenWaveStaking;
+  let token: FolkCompute;
+  let staking: FolkComputeStaking;
   let deployer: SignerWithAddress;
   let treasury: SignerWithAddress;
   let users: SignerWithAddress[];
 
-  const INITIAL_SUPPLY = ethers.parseEther("1000000");
+  const INITIAL_SUPPLY = ethers.parseEther("21000000");
 
   beforeEach(async function () {
     [deployer, treasury, ...users] = await ethers.getSigners();
 
     // Deploy token
-    const GreenWaveCoinFactory = await ethers.getContractFactory("GreenWaveCoin");
+    const FolkComputeFactory = await ethers.getContractFactory("FolkCompute");
     token = (await upgrades.deployProxy(
-      GreenWaveCoinFactory,
-      ["GreenWaveCoin", "GWC", deployer.address, treasury.address],
+      FolkComputeFactory,
+      ["FolkCompute", "FLKC", deployer.address, treasury.address],
       { kind: "uups" }
-    )) as unknown as GreenWaveCoin;
+    )) as unknown as FolkCompute;
 
     // Deploy staking
-    const GreenWaveStakingFactory = await ethers.getContractFactory("GreenWaveStaking");
+    const FolkComputeStakingFactory = await ethers.getContractFactory("FolkComputeStaking");
     staking = (await upgrades.deployProxy(
-      GreenWaveStakingFactory,
+      FolkComputeStakingFactory,
       [await token.getAddress(), 1000, 7 * 24 * 60 * 60],
       { kind: "uups" }
-    )) as unknown as GreenWaveStaking;
+    )) as unknown as FolkComputeStaking;
 
     await token.setStakingContract(await staking.getAddress());
   });
@@ -229,8 +229,8 @@ describe("Invariant Tests", function () {
     });
 
     it("After timelock enabled, only timelock can call admin functions", async function () {
-      const GreenWaveTimelockFactory = await ethers.getContractFactory("GreenWaveTimelock");
-      const timelock = (await upgrades.deployProxy(GreenWaveTimelockFactory, [
+      const FolkComputeTimelockFactory = await ethers.getContractFactory("FolkComputeTimelock");
+      const timelock = (await upgrades.deployProxy(FolkComputeTimelockFactory, [
         60, // min delay
         [deployer.address], // proposers
         [deployer.address], // executors
@@ -285,8 +285,8 @@ describe("Invariant Tests", function () {
   describe("Pause Invariants", function () {
     it("Transfers blocked when paused", async function () {
       // Need timelock for pause
-      const GreenWaveTimelockFactory = await ethers.getContractFactory("GreenWaveTimelock");
-      const timelock = (await upgrades.deployProxy(GreenWaveTimelockFactory, [
+      const FolkComputeTimelockFactory = await ethers.getContractFactory("FolkComputeTimelock");
+      const timelock = (await upgrades.deployProxy(FolkComputeTimelockFactory, [
         1, // 1 second delay for testing
         [deployer.address], // proposers
         [deployer.address], // executors

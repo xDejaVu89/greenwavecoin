@@ -44,7 +44,7 @@ jobs:
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: greenwavecoin-windows-installers
+          name: folkcompute-windows-installers
           path: |
             desktop/release/**
           if-no-files-found: error

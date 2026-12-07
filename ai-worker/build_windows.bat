@@ -1,9 +1,9 @@
 @echo off
-REM GreenWaveCoin Worker — Windows Build Script
+REM FolkCompute Worker — Windows Build Script
 REM Run this on a Windows machine to build the .exe
 
 echo ============================================
-echo  GreenWaveCoin Worker — Windows Build
+echo  FolkCompute Worker — Windows Build
 echo ============================================
 echo.
 
@@ -19,16 +19,16 @@ echo Installing build dependencies...
 pip install pyinstaller requests numpy
 
 echo.
-echo Building GreenWaveCoin-Worker.exe ...
-pyinstaller gwc_worker.spec --clean
+echo Building FolkCompute-Worker.exe ...
+pyinstaller flkc_worker.spec --clean
 
-if exist "dist\GreenWaveCoin-Worker.exe" (
+if exist "dist\FolkCompute-Worker.exe" (
     echo.
     echo ============================================
-    echo  SUCCESS! Built: dist\GreenWaveCoin-Worker.exe
+    echo  SUCCESS! Built: dist\FolkCompute-Worker.exe
     echo ============================================
     echo.
-    echo Upload dist\GreenWaveCoin-Worker.exe to GitHub Releases.
+    echo Upload dist\FolkCompute-Worker.exe to GitHub Releases.
 ) else (
     echo.
     echo ERROR: Build failed. Check output above.

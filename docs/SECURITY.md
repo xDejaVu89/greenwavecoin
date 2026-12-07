@@ -1,4 +1,4 @@
-# GreenWaveCoin Security Guide
+# FolkCompute Security Guide
 
 ## Security Features
 
@@ -18,9 +18,9 @@
 - Protection against delegation attacks
 
 ### 4. Timelock Controls
-- All sensitive operations require timelock delay
-- Multisig governance through timelock
-- Emergency functions timelock protected
+- The contract code can require a timelock for sensitive calls
+- No multisig is configured for FolkCompute
+- Emergency pause exists in the contract code; it is not a live control room
 
 ### 5. Parameter Controls
 - Fee parameters bound by maximum values

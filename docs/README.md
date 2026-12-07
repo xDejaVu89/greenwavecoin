@@ -1,22 +1,22 @@
-# GreenWaveCoin docs
+# FolkCompute docs
 
 This small docs folder contains deployment and upgrade instructions for the project.
 
 - `DEPLOYMENT.md` — step-by-step deployment instructions for local and public networks
 - `UPGRADES.md` — how to perform UUPS upgrades safely
-# GreenWaveCoin Documentation
+# FolkCompute Documentation
 
 ## Overview
 
-GreenWaveCoin (GWV) is an ERC20 token implemented on the Polygon network. It features a fixed supply of 1,000,000 tokens with 18 decimal places.
+FolkCompute (FLKC) is the new token name in this repository. It is not deployed. A fresh `initialize` mints 21,000,000 tokens. Older pages that said 1,000,000 were describing a different draft.
 
 ## Token Details
 
-- **Name:** GreenWaveCoin
-- **Symbol:** GWV
+- **Name:** FolkCompute
+- **Symbol:** FLKC
 - **Decimals:** 18
-- **Total Supply:** 1,000,000 GWV
-- **Contract Address (Amoy):** `0x0ed9f9a71c5FB7f432BEdD4aF04dEA4B28Be58D2`
+- **Total Supply:** 1,000,000 FLKC
+- **Contract address:** FolkCompute is not deployed. Amoy `0x0ed9f9a71c5FB7f432BEdD4aF04dEA4B28Be58D2` is a LEGACY_GWC record, not an FLKC token.
 
 ## Features
 

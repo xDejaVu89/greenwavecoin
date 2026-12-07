@@ -2,15 +2,15 @@ import { expect } from "chai";
 import { ethers, upgrades } from "hardhat";
 import { SignerWithAddress } from "@nomicfoundation/hardhat-ethers/signers";
 import { 
-    GreenWaveCoin,
-    GreenWaveTimelock,
-    GreenWaveStaking
+    FolkCompute,
+    FolkComputeTimelock,
+    FolkComputeStaking
 } from "../typechain-types";
 
-describe("GreenWaveCoin Ecosystem", function () {
-    let token: GreenWaveCoin;
-    let timelock: GreenWaveTimelock;
-    let staking: GreenWaveStaking;
+describe("FolkCompute Ecosystem", function () {
+    let token: FolkCompute;
+    let timelock: FolkComputeTimelock;
+    let staking: FolkComputeStaking;
     let owner: SignerWithAddress;
     let treasury: SignerWithAddress;
     let alice: SignerWithAddress;
@@ -27,30 +27,30 @@ describe("GreenWaveCoin Ecosystem", function () {
         [owner, treasury, alice, bob, proposer, executor] = await ethers.getSigners();
 
         // Deploy Timelock
-        const TimelockFactory = await ethers.getContractFactory("GreenWaveTimelock");
+        const TimelockFactory = await ethers.getContractFactory("FolkComputeTimelock");
         timelock = await upgrades.deployProxy(TimelockFactory, [
             TIMELOCK_DELAY,
             [proposer.address],
             [executor.address],
             owner.address
-        ]) as GreenWaveTimelock;
+        ]) as FolkComputeTimelock;
 
         // Deploy Token
-        const TokenFactory = await ethers.getContractFactory("GreenWaveCoin");
+        const TokenFactory = await ethers.getContractFactory("FolkCompute");
         token = await upgrades.deployProxy(TokenFactory, [
-            "GreenWaveCoin",
-            "GWC",
+            "FolkCompute",
+            "FLKC",
             owner.address, // Make deployer initial owner for setup
             await treasury.getAddress()
-        ]) as GreenWaveCoin;
+        ]) as FolkCompute;
 
         // Deploy Staking
-        const StakingFactory = await ethers.getContractFactory("GreenWaveStaking");
+        const StakingFactory = await ethers.getContractFactory("FolkComputeStaking");
         staking = await upgrades.deployProxy(StakingFactory, [
             await token.getAddress(),
             500, // 5% APR
             86400 // 1 day minimum stake
-        ]) as GreenWaveStaking;
+        ]) as FolkComputeStaking;
 
         // Configure token with staking contract
         await token.setStakingContract(await staking.getAddress());
@@ -137,8 +137,8 @@ describe("GreenWaveCoin Ecosystem", function () {
 
         it("Should delegate and track voting power", async function () {
             await token.connect(alice).delegate(alice.address);
-            // Account for 1% fee deduction in voting power
-            const expectedVotes = ethers.parseEther("10000") * 99n / 100n;
+            // The setup transfer ran at the 0.3% default fee, before fees were set to 1%.
+            const expectedVotes = ethers.parseEther("10000") * 9970n / 10000n;
             expect(await token.getVotes(alice.address))
                 .to.equal(expectedVotes);
         });

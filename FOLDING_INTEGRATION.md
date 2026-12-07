@@ -1,8 +1,8 @@
-# Folding@Home Integration for GreenWaveCoin
+# Folding@Home Integration for FolkCompute
 
 ## Overview
 
-This integration allows GreenWaveCoin users to earn tokens by contributing compute power to Folding@Home (scientific protein folding simulations). The system monitors FAH work units completed and rewards users with GWC tokens.
+This integration allows FolkCompute users to earn tokens by contributing compute power to Folding@Home (scientific protein folding simulations). The system monitors FAH work units completed and rewards users with FLKC tokens.
 
 ## Architecture
 
@@ -52,7 +52,7 @@ Reward Distribution (Merkle claims)
 **Download & Bundle FAH:**
 - FAH client: https://foldingathome.org/alternative-downloads/
 - Bundle with desktop app (or auto-download on first run)
-- Install to: `%APPDATA%/GreenWaveCoin/fah/`
+- Install to: `%APPDATA%/FolkCompute/fah/`
 
 **Launch FAH Client:**
 ```typescript
@@ -153,13 +153,13 @@ fahRouter.post('/submit-work-unit', async (req, res) => {
       return res.status(400).json({ error: 'Invalid work unit' });
     }
     
-    // Award points (e.g., 1 GWC per 1000 FAH credits)
-    const gwcReward = credit / 1000;
+    // Award points (e.g., 1 FLKC per 1000 FAH credits)
+    const flkcReward = credit / 1000;
     
     // Store in database for Merkle tree generation
-    await awardPoints(userAddress, gwcReward, workUnitId);
+    await awardPoints(userAddress, flkcReward, workUnitId);
     
-    res.json({ success: true, reward: gwcReward });
+    res.json({ success: true, reward: flkcReward });
   } catch (error) {
     console.error('FAH submission error:', error);
     res.status(500).json({ error: 'Failed to process work unit' });
@@ -226,8 +226,8 @@ function Compute() {
     if (!window.electron) return;
     
     // Get user preferences
-    const userName = 'GWC_' + address?.slice(2, 8); // Anonymous or real name
-    const team = 265954; // GreenWaveCoin FAH team
+    const userName = 'FLKC_' + address?.slice(2, 8); // Anonymous or real name
+    const team = 265954; // FolkCompute FAH team
     const passkey = localStorage.getItem('fah_passkey') || '';
     
     const result = await window.electron.startFAH({ userName, team, passkey });
@@ -243,7 +243,7 @@ function Compute() {
       <div style={{ marginTop: '2rem', padding: '1.5rem', background: '#1a1f3a', borderRadius: '8px' }}>
         <h3>Folding@Home Status</h3>
         <p style={{ color: '#94a3b8', marginBottom: '1rem' }}>
-          Help researchers study diseases by folding proteins. Earn GWC for contributing compute power to science.
+          Help researchers study diseases by folding proteins. Earn FLKC for contributing compute power to science.
         </p>
         
         <div style={{ marginBottom: '1rem' }}>
@@ -309,12 +309,12 @@ function Compute() {
             <div style={{ fontSize: '1.5rem', color: '#4ade80' }}>{totalCredit.toLocaleString()}</div>
           </div>
           <div>
-            <div style={{ color: '#94a3b8', fontSize: '0.875rem' }}>GWC Earned</div>
+            <div style={{ color: '#94a3b8', fontSize: '0.875rem' }}>FLKC Earned</div>
             <div style={{ fontSize: '1.5rem', color: '#fbbf24' }}>{earnings.toFixed(4)}</div>
           </div>
         </div>
         <p style={{ color: '#94a3b8', fontSize: '0.875rem', marginTop: '1rem' }}>
-          Rate: 1 GWC per 1,000 FAH credits • All work goes to real scientific research
+          Rate: 1 FLKC per 1,000 FAH credits • All work goes to real scientific research
         </p>
       </div>
       
@@ -344,8 +344,8 @@ function Compute() {
 ```typescript
 // Reward tiers based on FAH credits
 const REWARD_RATES = {
-  cpu: 1 / 1000,      // 1 GWC per 1,000 FAH credits (CPU)
-  gpu: 1 / 500,       // 1 GWC per 500 FAH credits (GPU bonus)
+  cpu: 1 / 1000,      // 1 FLKC per 1,000 FAH credits (CPU)
+  gpu: 1 / 500,       // 1 FLKC per 500 FAH credits (GPU bonus)
   quickReturn: 1.5,   // 1.5x multiplier for quick return bonus
 };
 
@@ -420,7 +420,7 @@ export async function validateSubmission(
 - Pause when gaming or high CPU usage detected
 
 ### Team & Community
-- Create official "GreenWaveCoin" FAH team
+- Create official "FolkCompute" FAH team
 - Team number: Register at foldingathome.org
 - Leaderboard: Show top contributors
 - Milestones: Team goals with bonus rewards
@@ -431,11 +431,11 @@ export async function validateSubmission(
 - FAH for real science (higher rewards)
 - Custom tasks for reliability (always available)
 - Users choose which to run
-- Both earn GWC tokens
+- Both earn FLKC tokens
 
 ## Next Steps
 
-1. Register GreenWaveCoin FAH team
+1. Register FolkCompute FAH team
 2. Implement FAH client wrapper in Electron
 3. Add log parsing and progress monitoring
 4. Create backend FAH verification endpoint

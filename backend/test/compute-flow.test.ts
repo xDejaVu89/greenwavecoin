@@ -3,6 +3,9 @@ import { Wallet, HDNodeWallet } from 'ethers';
 import app from '../src/index';
 import { taskService } from '../src/services/task.service';
 
+const ADMIN_KEY = 'test-admin-key';
+const WORKER_KEY = 'test-worker-key';
+
 describe('Compute Flow Integration', () => {
   let wallet: HDNodeWallet;
   let address: string;
@@ -14,6 +17,11 @@ describe('Compute Flow Integration', () => {
   });
 
   beforeEach(() => {
+    process.env.ADMIN_API_KEY = ADMIN_KEY;
+    process.env.WORKER_API_KEY = WORKER_KEY;
+  });
+
+  beforeEach(() => {
     // Clear in-memory state
     while (taskService.getNextTask()) { /* drain */ }
   });
@@ -22,7 +30,8 @@ describe('Compute Flow Integration', () => {
     // Admin creates task
     const createResp = await request(app)
       .post('/api/tasks/create')
-      .send({ payload: { work: 'test', n: 42 } })
+      .set('Authorization', `Bearer ${ADMIN_KEY}`)
+      .send({ payload: JSON.stringify({ work: 'test', n: 42 }) })
       .expect(200);
 
     const taskId = createResp.body.task.id;
@@ -31,6 +40,7 @@ describe('Compute Flow Integration', () => {
     // Worker fetches task
     const fetchResp = await request(app)
       .get('/api/tasks')
+      .set('X-API-Key', WORKER_KEY)
       .expect(200);
 
     expect(fetchResp.body.task.id).toBe(taskId);
@@ -46,6 +56,7 @@ describe('Compute Flow Integration', () => {
     // Worker submits result
     const submitResp = await request(app)
       .post('/api/results')
+      .set('Authorization', `Bearer ${WORKER_KEY}`)
       .send({ id: taskId, worker: address, hash, signature })
       .expect(200);
 
@@ -55,6 +66,7 @@ describe('Compute Flow Integration', () => {
     // Verify result stored
     const resultsResp = await request(app)
       .get('/api/results')
+      .set('Authorization', `Bearer ${ADMIN_KEY}`)
       .expect(200);
 
     expect(resultsResp.body.results).toHaveLength(1);
@@ -65,6 +77,7 @@ describe('Compute Flow Integration', () => {
   it('should return 204 when no tasks available', async () => {
     await request(app)
       .get('/api/tasks')
+      .set('X-API-Key', WORKER_KEY)
       .expect(204);
   });
 
@@ -72,11 +85,12 @@ describe('Compute Flow Integration', () => {
     // Create and fetch task
     const createResp = await request(app)
       .post('/api/tasks/create')
-      .send({ payload: 'test' })
+      .set('Authorization', `Bearer ${ADMIN_KEY}`)
+      .send({ payload: JSON.stringify({ work: 'test' }) })
       .expect(200);
 
     const taskId = createResp.body.task.id;
-    await request(app).get('/api/tasks').expect(200);
+    await request(app).get('/api/tasks').set('X-API-Key', WORKER_KEY).expect(200);
 
     // Submit with wrong signature
     const fakeWallet = Wallet.createRandom();
@@ -87,6 +101,7 @@ describe('Compute Flow Integration', () => {
 
     const submitResp = await request(app)
       .post('/api/results')
+      .set('Authorization', `Bearer ${WORKER_KEY}`)
       .send({ id: taskId, worker: address, hash, signature: wrongSig })
       .expect(200);
 

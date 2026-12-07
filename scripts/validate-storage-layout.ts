@@ -24,7 +24,7 @@ interface StorageReport {
 async function main() {
   console.log("📊 Storage Layout Validation\n");
 
-  const contracts = ["GreenWaveCoin", "GreenWaveStaking"];
+  const contracts = ["FolkCompute", "FolkComputeStaking"];
   const reportsDir = path.join(__dirname, "../storage-layouts");
 
   // Create reports directory if it doesn't exist

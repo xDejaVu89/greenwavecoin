@@ -1,12 +1,12 @@
-# GreenWaveCoin Compute-for-Rewards Model
+# FolkCompute Compute-for-Rewards Model
 
 ## Overview
-This document defines the initial model for distributing GWC tokens as rewards for compute contributions (e.g., Folding@home-style work) via the RewardEscrow contract and backend system.
+This document defines the initial model for distributing FLKC tokens as rewards for compute contributions (e.g., Folding@home-style work) via the RewardEscrow contract and backend system.
 
 ## 1. Reward Pool Allocation
 - **Source:** Rewards are distributed from a dedicated pool funded by the project or community (not from inflation).
-- **Initial Pool:** e.g., 1,000,000 GWC (configurable, can be topped up by governance or treasury).
-- **Max Daily Emission:** e.g., 2,000 GWC/day (configurable cap to control distribution rate).
+- **Initial Pool:** e.g., 1,000,000 FLKC (configurable, can be topped up by governance or treasury).
+- **Max Daily Emission:** e.g., 2,000 FLKC/day (configurable cap to control distribution rate).
 
 ## 2. Epochs & Claim Cadence
 - **Epoch Length:** 24 hours (1 day) per reward epoch.
@@ -19,7 +19,7 @@ This document defines the initial model for distributing GWC tokens as rewards f
   - Each valid result = X points (weighting possible by task difficulty).
   - User's share = (user points / total points) * epoch reward pool.
 - **Anti-Cheat:**
-  - Minimum GWC stake required to claim (e.g., 100 GWC, staked in a separate contract).
+  - Minimum FLKC stake required to claim (e.g., 100 FLKC, staked in a separate contract).
   - Backend checks for duplicate/invalid submissions and slashing for fraud.
 
 ## 4. Merkle Claim Flow

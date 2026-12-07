@@ -1,4 +1,4 @@
-<!-- Simple SVG placeholder icon for GreenWaveCoin -->
+<!-- Simple SVG placeholder icon for FolkCompute -->
 <svg width="256" height="256" xmlns="http://www.w3.org/2000/svg">
   <!-- Background gradient -->
   <defs>
@@ -18,11 +18,11 @@
         fill="none" 
         stroke-linecap="round"/>
   
-  <!-- GWC text -->
+  <!-- FLKC text -->
   <text x="128" y="180" 
         font-family="Arial, sans-serif" 
         font-size="40" 
         font-weight="bold" 
         fill="white" 
-        text-anchor="middle">GWC</text>
+        text-anchor="middle">FLKC</text>
 </svg>

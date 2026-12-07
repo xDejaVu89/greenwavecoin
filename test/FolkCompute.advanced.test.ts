@@ -1,20 +1,20 @@
 import { expect } from "chai";
 import { ethers, upgrades } from "hardhat";
-import { GreenWaveCoin } from "../typechain-types";
+import { FolkCompute } from "../typechain-types";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-describe("GreenWaveCoin Advanced Tests", function () {
-  let token: GreenWaveCoin;
+describe("FolkCompute Advanced Tests", function () {
+  let token: FolkCompute;
   let deployer: HardhatEthersSigner;
   let users: HardhatEthersSigner[];
   const TOTAL_SUPPLY = ethers.parseUnits("1000000", 18);
 
   beforeEach(async function () {
     [deployer, ...users] = await ethers.getSigners();
-    const Factory = await ethers.getContractFactory("GreenWaveCoin");
+    const Factory = await ethers.getContractFactory("FolkCompute");
     token = (await upgrades.deployProxy(Factory, [
-      "GreenWaveCoin",
-      "GWV",
+      "FolkCompute",
+      "FLKC",
       deployer.address,
       users[0].address // Use a distinct treasury (first user) for advanced tests
     ], { initializer: 'initialize', kind: 'uups' })) as any;

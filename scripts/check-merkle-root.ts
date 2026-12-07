@@ -28,7 +28,7 @@ async function main() {
   
   console.log(`📊 Epoch ${epoch}:`);
   console.log(`   Root: ${root}`);
-  console.log(`   Total: ${ethers.formatEther(total)} GWC`);
+  console.log(`   Total: ${ethers.formatEther(total)} FLKC`);
   
   if (root === '0x0000000000000000000000000000000000000000000000000000000000000000') {
     console.log("\n⚠️  Root is not set yet!");

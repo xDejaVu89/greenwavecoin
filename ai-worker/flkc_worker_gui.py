@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-GreenWaveCoin AI Worker — Desktop GUI v1.0.10
+FolkCompute AI Worker — Desktop GUI v1.0.10
 =============================================
 A polished, engaging Windows/Mac/Linux desktop app for running the
-GreenWaveCoin distributed AI research worker.
+FolkCompute distributed AI research worker.
 
 Features:
 - Real-time task progress bar with epoch tracking
 - Live accuracy history chart
-- Session stats: uptime, tasks/hr, estimated GWC earned
+- Session stats: uptime, tasks/hr, estimated FLKC earned
 - Animated status indicator
 - Current task architecture display
 - Network latency monitor
@@ -88,17 +88,23 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-BACKEND_URL    = "https://api.greenwavecoin.com"
-WORKER_API_KEY = "gwc-worker-2025"
+# Retired GreenWaveCoin coordinator (LEGACY_GWC). Not used as the FolkCompute default.
+LEGACY_GWC_API_URL = "https://api.greenwavecoin.com"  # LEGACY_GWC
+# Placeholder until a FolkCompute coordinator is deployed. Override with BACKEND_BASE_URL.
+BACKEND_URL = os.environ.get("BACKEND_BASE_URL", "https://api.folkcompute.com")
+# No key is embedded. Protected routes fail closed when this is empty.
+WORKER_API_KEY = os.environ.get("WORKER_API_KEY", "").strip()
 APP_VERSION    = "1.0.10"
 POLL_INTERVAL  = 30
 MAX_RETRIES    = 3
-GWC_PER_TASK   = 0.05  # estimated GWC reward per completed task (~25-35 GWC/day at full speed)
-GITHUB_RELEASE_URL = "https://api.github.com/repos/xDejaVu89/greenwavecoin/releases/latest"
-DOWNLOAD_PAGE     = "https://greenwavecoin.com"
+FLKC_PER_TASK   = 0.05  # estimated FLKC reward per completed task (~25-35 FLKC/day at full speed)
+# Repository slug is still the legacy name until GitHub is renamed.
+GITHUB_RELEASE_URL = "https://api.github.com/repos/xDejaVu89/greenwavecoin/releases/latest"  # LEGACY_GWC
+DOWNLOAD_PAGE     = "https://folkcompute.com"
 
 # Config file for persisting wallet address
-CONFIG_FILE = os.path.join(os.path.expanduser("~"), ".gwc_worker_config.json")
+LEGACY_GWC_CONFIG_FILE = os.path.join(os.path.expanduser("~"), ".gwc_worker_config.json")
+CONFIG_FILE = os.path.join(os.path.expanduser("~"), ".flkc_worker_config.json")
 
 # Colour palette
 C_BG       = "#0a0f1e"
@@ -119,10 +125,14 @@ C_GOLD     = "#fbbf24"
 
 def load_config() -> dict:
     """Load saved config (wallet address, etc.) from disk."""
+    paths = [CONFIG_FILE]
+    if not os.path.exists(CONFIG_FILE) and os.path.exists(LEGACY_GWC_CONFIG_FILE):
+        paths = [LEGACY_GWC_CONFIG_FILE]
     try:
-        if os.path.exists(CONFIG_FILE):
-            with open(CONFIG_FILE, "r") as f:
-                return json.load(f)
+        for path in paths:
+            if os.path.exists(path):
+                with open(path, "r") as f:
+                    return json.load(f)
     except Exception:
         pass
     return {}
@@ -342,7 +352,7 @@ class BackendClient:
         self.session.mount("http://",  HTTPAdapter(max_retries=retry))
         self.session.headers.update({
             "Content-Type": "application/json",
-            "User-Agent": f"GreenWaveCoin-Worker/{APP_VERSION}",
+            "User-Agent": f"FolkCompute-Worker/{APP_VERSION}",
         })
         if api_key:
             self.session.headers.update({"X-API-Key": api_key})
@@ -869,7 +879,7 @@ class NeuralNetCanvas(tk.Canvas):
 class StatusBar(tk.Frame):
     """
     A single-row status bar at the bottom of the window showing live metrics.
-    Segments: [state pill] | Tasks: N | Epoch: N/N | Acc: N% | GWC: N | Uptime: HH:MM
+    Segments: [state pill] | Tasks: N | Epoch: N/N | Acc: N% | FLKC: N | Uptime: HH:MM
     """
 
     def __init__(self, parent, **kwargs):
@@ -892,7 +902,7 @@ class StatusBar(tk.Frame):
             ("tasks",   "Tasks"),
             ("epoch",   "Epoch"),
             ("acc",     "Accuracy"),
-            ("gwc",     "Est. GWC"),
+            ("flkc",     "Est. FLKC"),
             ("uptime",  "Uptime"),
             ("latency", "Latency"),
         ]:
@@ -908,7 +918,7 @@ class StatusBar(tk.Frame):
         # Right side — version
         right = tk.Frame(self, bg="#07101f")
         right.pack(side="right", padx=12)
-        tk.Label(right, text=f"GreenWaveCoin Worker v{APP_VERSION}  •  greenwavecoin.com  •  Polygon",
+        tk.Label(right, text=f"FolkCompute Worker v{APP_VERSION}  •  folkcompute.com  •  Polygon",
                  font=("Consolas", 7), fg="#2a3a5a", bg="#07101f").pack()
 
     def update_state(self, state: str):
@@ -922,12 +932,12 @@ class StatusBar(tk.Frame):
         self._state_lbl.configure(text=text, fg=col)
 
     def update(self, **kwargs):
-        """Update individual segments. Keys: tasks, epoch, acc, gwc, uptime, latency."""
+        """Update individual segments. Keys: tasks, epoch, acc, flkc, uptime, latency."""
         color_map = {
             "tasks":   C_ACCENT,
             "epoch":   C_ACCENT2,
             "acc":     C_SUCCESS,
-            "gwc":     C_GOLD,
+            "flkc":     C_GOLD,
             "uptime":  C_MUTED,
             "latency": C_MUTED,
         }
@@ -943,11 +953,11 @@ class StatusBar(tk.Frame):
 # Main application
 # ---------------------------------------------------------------------------
 
-class GWCWorkerApp:
+class FolkComputeWorkerApp:
 
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title(f"GreenWaveCoin Worker  v{APP_VERSION}")
+        self.root.title(f"FolkCompute Worker  v{APP_VERSION}")
         self.root.geometry("860x680")
         self.root.minsize(720, 560)
         self.root.configure(bg=C_BG)
@@ -958,7 +968,7 @@ class GWCWorkerApp:
         self._log_queue: queue.Queue = queue.Queue()
         self._tasks_completed  = 0
         self._tasks_failed     = 0
-        self._gwc_earned       = 0.0
+        self._flkc_earned       = 0.0
         self._start_time: Optional[float] = None
         self._current_epoch    = 0
         self._total_epochs     = 1
@@ -995,7 +1005,7 @@ class GWCWorkerApp:
         left = tk.Frame(topbar, bg=C_BG)
         left.pack(side="left")
 
-        tk.Label(left, text="GreenWaveCoin", font=("Segoe UI", 20, "bold"),
+        tk.Label(left, text="FolkCompute", font=("Segoe UI", 20, "bold"),
                  fg=C_ACCENT, bg=C_BG).pack(side="left")
         tk.Label(left, text=" Worker", font=("Segoe UI", 20),
                  fg=C_TEXT, bg=C_BG).pack(side="left")
@@ -1011,7 +1021,7 @@ class GWCWorkerApp:
                                     fg=C_MUTED, bg=C_BG)
         self._status_lbl.pack(side="left")
 
-        tk.Label(self.root, text="Contribute idle CPU to AI research. Earn GWC on Polygon.",
+        tk.Label(self.root, text="Contribute idle CPU to AI research. Earn FLKC on Polygon.",
                  font=("Segoe UI", 9), fg=C_MUTED, bg=C_BG).pack(anchor="w", padx=22, pady=(2, 0))
 
         self._sep()
@@ -1022,7 +1032,7 @@ class GWCWorkerApp:
 
         tk.Label(wf, text="Polygon Wallet Address", font=("Segoe UI", 9, "bold"),
                  fg=C_TEXT, bg=C_BG).pack(anchor="w")
-        tk.Label(wf, text="GWC rewards will be claimable at this address  •  Saved automatically",
+        tk.Label(wf, text="FLKC rewards will be claimable at this address  •  Saved automatically",
                  font=("Segoe UI", 8), fg=C_MUTED, bg=C_BG).pack(anchor="w", pady=(0, 4))
 
         entry_frame = tk.Frame(wf, bg=C_BORDER, padx=1, pady=1)
@@ -1183,7 +1193,7 @@ class GWCWorkerApp:
 
         self._stat_completed = self._stat_card(sg, "Tasks Done",    "0",      C_ACCENT,  0, 0)
         self._stat_failed    = self._stat_card(sg, "Failed",        "0",      C_ERROR,   0, 1)
-        self._stat_gwc       = self._stat_card(sg, "Est. GWC",      "0.00",   C_GOLD,    1, 0)
+        self._stat_flkc       = self._stat_card(sg, "Est. FLKC",      "0.00",   C_GOLD,    1, 0)
         self._stat_rate      = self._stat_card(sg, "Tasks / hr",    "—",      C_ACCENT2, 1, 1)
         self._stat_uptime    = self._stat_card(sg, "Uptime",        "00:00",  C_MUTED,   2, 0)
         self._stat_success   = self._stat_card(sg, "Success Rate",  "—",      C_SUCCESS, 2, 1)
@@ -1202,7 +1212,7 @@ class GWCWorkerApp:
         self._statusbar.pack(fill="x", side="bottom")
 
         # ── Initial log messages ──────────────────────────────────────────────
-        self._log("HEADER", f"GreenWaveCoin Worker v{APP_VERSION} ready.")
+        self._log("HEADER", f"FolkCompute Worker v{APP_VERSION} ready.")
         self._log("INFO",   f"Coordinator : {BACKEND_URL}")
         self._log("INFO",   f"Compute     : {'PyTorch' if TORCH_AVAILABLE else 'NumPy fallback'}")
         self._log("INFO",   "Enter your wallet address and click Start Worker.")
@@ -1298,7 +1308,7 @@ class GWCWorkerApp:
             # Update status bar
             self._statusbar.update(
                 tasks=f"{self._tasks_completed} done / {self._tasks_failed} failed",
-                gwc=f"{self._gwc_earned:.2f}",
+                flkc=f"{self._flkc_earned:.2f}",
                 uptime=uptime_str,
                 latency=f"{self._latency_ms}ms" if self._latency_ms else "—",
             )
@@ -1334,7 +1344,7 @@ class GWCWorkerApp:
         import webbrowser
         answer = messagebox.askyesno(
             "Update Available",
-            f"A new version of the GreenWaveCoin Worker is available!\n\n"
+            f"A new version of the FolkCompute Worker is available!\n\n"
             f"  Current version:  v{APP_VERSION}\n"
             f"  Latest version:   v{latest_version}\n\n"
             f"Download the latest version now?",
@@ -1373,9 +1383,9 @@ class GWCWorkerApp:
             pystray.MenuItem("Quit", lambda i, it: (i.stop(), self.root.after(0, self.root.destroy))),
         )
         self._tray_icon = pystray.Icon(
-            "GreenWaveCoin Worker",
+            "FolkCompute Worker",
             _create_icon_image(),
-            f"GreenWaveCoin Worker v{APP_VERSION}",
+            f"FolkCompute Worker v{APP_VERSION}",
             menu,
         )
         threading.Thread(target=self._tray_icon.run, daemon=True).start()
@@ -1446,7 +1456,15 @@ class GWCWorkerApp:
                 "Invalid Wallet",
                 "Please enter a valid Polygon wallet address.\n"
                 "It must start with 0x and be 42 characters long.\n\n"
-                "Example: 0xA90Aaf362b047481C4033Ec26b19264eAC2e94c4"
+                "Example: 0x1111111111111111111111111111111111111111"
+            )
+            return
+
+        if not WORKER_API_KEY:
+            messagebox.showerror(
+                "Worker API key required",
+                "Set the WORKER_API_KEY environment variable before starting.\n"
+                "The coordinator rejects worker requests when that key is unset."
             )
             return
 
@@ -1456,7 +1474,7 @@ class GWCWorkerApp:
         self._running          = True
         self._tasks_completed  = 0
         self._tasks_failed     = 0
-        self._gwc_earned       = 0.0
+        self._flkc_earned       = 0.0
         self._start_time       = time.time()
 
         self.start_btn.configure(state="disabled", bg=C_BORDER, fg=C_MUTED)
@@ -1493,7 +1511,7 @@ class GWCWorkerApp:
         self._log("WARNING",
                   f"Worker stopped.  Completed: {self._tasks_completed}  "
                   f"Failed: {self._tasks_failed}  "
-                  f"Est. GWC: {self._gwc_earned:.2f}")
+                  f"Est. FLKC: {self._flkc_earned:.2f}")
 
     # -----------------------------------------------------------------------
     # Progress callback (called from worker thread)
@@ -1519,7 +1537,7 @@ class GWCWorkerApp:
     def _update_stats(self, acc: Optional[float] = None):
         self._stat_completed.configure(text=str(self._tasks_completed))
         self._stat_failed.configure(text=str(self._tasks_failed))
-        self._stat_gwc.configure(text=f"{self._gwc_earned:.2f}")
+        self._stat_flkc.configure(text=f"{self._flkc_earned:.2f}")
         total = self._tasks_completed + self._tasks_failed
         if total > 0:
             sr = self._tasks_completed / total
@@ -1539,7 +1557,7 @@ class GWCWorkerApp:
                                max_retries=MAX_RETRIES)
 
         self._log("HEADER", "━" * 48)
-        self._log("HEADER", f"  GreenWaveCoin AI Worker  v{APP_VERSION}  —  Starting")
+        self._log("HEADER", f"  FolkCompute AI Worker  v{APP_VERSION}  —  Starting")
         self._log("INFO",   f"  Wallet  : {wallet[:10]}…{wallet[-6:]}")
         self._log("INFO",   f"  Backend : {BACKEND_URL}")
         self._log("INFO",   f"  Compute : {'PyTorch' if TORCH_AVAILABLE else 'NumPy fallback'}")
@@ -1659,10 +1677,10 @@ class GWCWorkerApp:
                 success = client.submit_result(task_id, config, metrics)
                 if success:
                     self._tasks_completed += 1
-                    self._gwc_earned      += GWC_PER_TASK
+                    self._flkc_earned      += FLKC_PER_TASK
                     self._log("SUCCESS",
                               f"✓ Result submitted!  Total: {self._tasks_completed}  "
-                              f"Est. GWC: {self._gwc_earned:.2f}")
+                              f"Est. FLKC: {self._flkc_earned:.2f}")
                     self.root.after(0, lambda a=acc: self._update_stats(a))
                 else:
                     self._tasks_failed += 1
@@ -1687,13 +1705,13 @@ def main():
             base = sys._MEIPASS
         else:
             base = os.path.dirname(__file__)
-        icon_path = os.path.join(base, "gwc_icon.ico")
+        icon_path = os.path.join(base, "flkc_icon.ico")
         if os.path.exists(icon_path):
             root.iconbitmap(icon_path)
     except Exception:
         pass
 
-    app = GWCWorkerApp(root)
+    app = FolkComputeWorkerApp(root)
 
     def _on_close():
         if app._running:

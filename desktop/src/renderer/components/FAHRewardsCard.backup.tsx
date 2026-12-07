@@ -9,7 +9,7 @@ export const FAHRewardsCard: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [claims, setClaims] = useState<PendingClaim[]>([]);
-  const [totalReward, setTotalReward] = useState<string>('0 GWC');
+  const [totalReward, setTotalReward] = useState<string>('0 FLKC');
   const [username, setUsername] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export const FAHRewardsCard: React.FC = () => {
     try {
       const result = await backendService.verifyFAHContributions(username.trim(), address);
       if (result.success) {
-        setVerifyMessage(`Verified ${result.username}: ${result.totalCredits.toLocaleString()} credits → ${result.rewardAmount} GWC claimable`);
+        setVerifyMessage(`Verified ${result.username}: ${result.totalCredits.toLocaleString()} credits → ${result.rewardAmount} FLKC claimable`);
         await loadPendingClaims();
       } else {
         setVerifyMessage(result.error || 'Verification failed');
@@ -99,7 +99,7 @@ export const FAHRewardsCard: React.FC = () => {
           network.chainId,
           0, // index - will need proper indexing later
           address,
-          claim.claimableReward.replace(' GWC', ''),
+          claim.claimableReward.replace(' FLKC', ''),
           proof
         );
         

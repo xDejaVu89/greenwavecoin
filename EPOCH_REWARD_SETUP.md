@@ -1,6 +1,6 @@
 # Epoch Reward Distributor — Setup Guide
 
-This document explains how to wire the GreenWaveCoin coordinator to automatically
+This document explains how to wire the FolkCompute coordinator to automatically
 distribute rewards on-chain at the end of each epoch.
 
 ---
@@ -10,16 +10,16 @@ distribute rewards on-chain at the end of each epoch.
 1. Workers complete NAS tasks and submit results to the coordinator.
 2. Every 24 hours (configurable), the coordinator:
    - Reads all valid task results from the database
-   - Calculates each worker's GWC reward proportional to tasks completed + accuracy
+   - Calculates each worker's FLKC reward proportional to tasks completed + accuracy
    - Builds a Merkle tree of all (index, wallet, amount) tuples
    - Calls `setMerkleRoot(epoch, root, total)` on the `RewardEscrowV2` contract
-3. Workers visit `/claim` on the website, connect MetaMask, and claim their GWC.
+3. Workers visit `/claim` on the website, connect MetaMask, and claim their FLKC.
 
 ---
 
 ## Required Environment Variables
 
-Set these in the coordinator's `.env` file on your server (`/home/ubuntu/greenwavecoin/backend/.env`):
+Set these in the coordinator's `.env` file on your server (`/home/ubuntu/folkcompute/backend/.env`):
 
 ```env
 # Polygon Mainnet RPC (use a reliable provider — Alchemy or QuickNode recommended)
@@ -30,7 +30,7 @@ RPC_URL=https://polygon-mainnet.g.alchemy.com/v2/YOUR_ALCHEMY_KEY
 TREASURY_PRIVATE_KEY=0xYOUR_PRIVATE_KEY_HERE
 
 # The RewardEscrowV2 contract address
-# NOTE: The GreenWaveStaking contract at 0x6a5e4DE78a5Be75c308fCb5833ECC35412511D86
+# NOTE: The FolkComputeStaking contract at 0x6a5e4DE78a5Be75c308fCb5833ECC35412511D86
 # is a staking contract, NOT the RewardEscrowV2.
 # You need to deploy RewardEscrowV2 separately (see below).
 ESCROW_ADDRESS=0xYOUR_REWARD_ESCROW_V2_ADDRESS
@@ -46,19 +46,19 @@ ADMIN_API_KEY=choose_a_strong_random_key_here
 
 ## Step 1 — Deploy RewardEscrowV2
 
-The `GreenWaveStaking` contract handles staking rewards (for people who stake GWC).
+The `FolkComputeStaking` contract handles staking rewards (for people who stake FLKC).
 The `RewardEscrowV2` contract handles **compute rewards** (for workers who run tasks).
 
-You need to deploy `RewardEscrowV2` and fund it with GWC tokens.
+You need to deploy `RewardEscrowV2` and fund it with FLKC tokens.
 
 ```bash
-cd /home/ubuntu/greenwavecoin
+cd /home/ubuntu/folkcompute
 PRIVATE_KEY="your_private_key" npx hardhat run scripts/deploy-escrow.ts --network polygon
 ```
 
 This will output the `RewardEscrowV2` address — add it to your `.env` as `ESCROW_ADDRESS`.
 
-Then fund it with GWC tokens (e.g. 5,000,000 GWC for the first year of rewards):
+Then fund it with FLKC tokens (e.g. 5,000,000 FLKC for the first year of rewards):
 
 ```bash
 PRIVATE_KEY="your_private_key" npx hardhat run scripts/fund-escrow.ts --network polygon
@@ -72,7 +72,7 @@ SSH into your coordinator server and add the env vars:
 
 ```bash
 ssh root@206.81.5.13
-cd /home/ubuntu/greenwavecoin/backend
+cd /home/ubuntu/folkcompute/backend
 nano .env
 # Add RPC_URL, TREASURY_PRIVATE_KEY, ESCROW_ADDRESS, EPOCH_INTERVAL_HOURS, ADMIN_API_KEY
 pm2 restart coordinator
@@ -137,7 +137,7 @@ curl -X POST \
   https://206.81.5.13.nip.io/api/rewards/publish-epoch
 ```
 
-After `publish-epoch` succeeds, workers can visit `/claim` on the website and claim their GWC.
+After `publish-epoch` succeeds, workers can visit `/claim` on the website and claim their FLKC.
 
 ---
 
@@ -148,7 +148,7 @@ The coordinator logs will show:
 
 ```
 [EPOCH] Auto-finalising epoch with 47 worker(s)...
-[EPOCH] Epoch 1 finalised — 234.50 GWC across 47 workers
+[EPOCH] Epoch 1 finalised — 234.50 FLKC across 47 workers
 [EPOCH] Publishing epoch 1 on-chain...
 [EPOCH] Epoch 1 published on-chain: 0xabc123...
 ```
@@ -159,13 +159,13 @@ The coordinator logs will show:
 
 | Parameter | Value |
 |---|---|
-| Base reward per task | 0.1 GWC |
-| Accuracy multiplier | up to 0.5 GWC per task (at 100% accuracy) |
-| Max reward per task | 0.6 GWC |
+| Base reward per task | 0.1 FLKC |
+| Accuracy multiplier | up to 0.5 FLKC per task (at 100% accuracy) |
+| Max reward per task | 0.6 FLKC |
 | Epoch interval | 24 hours (configurable) |
 
 A worker completing 100 tasks at 80% accuracy earns approximately:
-`(0.1 + 0.8 × 0.5) × 100 = 50 GWC per epoch`
+`(0.1 + 0.8 × 0.5) × 100 = 50 FLKC per epoch`
 
 ---
 
@@ -177,4 +177,4 @@ A worker completing 100 tasks at 80% accuracy earns approximately:
 
 **"No valid results to reward"** — No workers have submitted results yet. Check `/api/rewards/preview` to see the current state.
 
-**"transfer failed"** — The `RewardEscrowV2` contract does not have enough GWC tokens. Fund it using `scripts/fund-escrow.ts`.
+**"transfer failed"** — The `RewardEscrowV2` contract does not have enough FLKC tokens. Fund it using `scripts/fund-escrow.ts`.

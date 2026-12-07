@@ -1,4 +1,4 @@
-# GreenWaveCoin Desktop - Build & Distribution Guide
+# FolkCompute Desktop - Build & Distribution Guide
 
 ## 📦 Building the App
 
@@ -16,15 +16,15 @@ npm run package
 ```
 
 This creates:
-- **Windows Installer (NSIS)**: `release/GreenWaveCoin Setup 0.1.0.exe` - Full installer with start menu shortcuts
-- **Portable .exe**: `release/GreenWaveCoin 0.1.0.exe` - Single executable, no installation needed
+- **Windows Installer (NSIS)**: `release/FolkCompute Setup 0.1.0.exe` - Full installer with start menu shortcuts
+- **Portable .exe**: `release/FolkCompute 0.1.0.exe` - Single executable, no installation needed
 
 #### 2. Build for macOS
 ```bash
 cd desktop
 npm run package
 ```
-Creates: `release/GreenWaveCoin-0.1.0.dmg`
+Creates: `release/FolkCompute-0.1.0.dmg`
 
 #### 3. Build for Linux
 ```bash
@@ -32,8 +32,8 @@ cd desktop
 npm run package
 ```
 Creates:
-- `release/GreenWaveCoin-0.1.0.AppImage` - Universal Linux app
-- `release/greenwavecoin-desktop_0.1.0_amd64.deb` - Debian/Ubuntu package
+- `release/FolkCompute-0.1.0.AppImage` - Universal Linux app
+- `release/folkcompute-desktop_0.1.0_amd64.deb` - Debian/Ubuntu package
 
 ## 🎨 Adding Custom Icons
 
@@ -69,7 +69,7 @@ Add to `package.json`:
     "publish": {
       "provider": "github",
       "owner": "your-username",
-      "repo": "greenwavecoin"
+      "repo": "folkcompute"
     }
   }
 }
@@ -105,19 +105,19 @@ Requires developer accounts and code signing certificates.
 ## 🚀 Quick Start for Users
 
 ### Windows
-1. Download `GreenWaveCoin Setup 0.1.0.exe`
+1. Download `FolkCompute Setup 0.1.0.exe`
 2. Run installer
 3. App appears in Start Menu
 
 ### macOS
-1. Download `GreenWaveCoin-0.1.0.dmg`
+1. Download `FolkCompute-0.1.0.dmg`
 2. Open DMG
 3. Drag to Applications folder
 
 ### Linux
-1. Download `GreenWaveCoin-0.1.0.AppImage`
-2. Make executable: `chmod +x GreenWaveCoin-0.1.0.AppImage`
-3. Run: `./GreenWaveCoin-0.1.0.AppImage`
+1. Download `FolkCompute-0.1.0.AppImage`
+2. Make executable: `chmod +x FolkCompute-0.1.0.AppImage`
+3. Run: `./FolkCompute-0.1.0.AppImage`
 
 ## 📝 Release Checklist
 

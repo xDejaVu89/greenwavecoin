@@ -1,5 +1,5 @@
 /**
- * GreenWaveCoin — On-Chain Publisher Service
+ * FolkCompute — On-Chain Publisher Service
  * ============================================
  * Handles all interactions with the RewardEscrowV2 smart contract.
  * Publishes Merkle roots on-chain after each epoch is finalised.

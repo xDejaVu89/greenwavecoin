@@ -1,5 +1,5 @@
 /**
- * GreenWaveCoin — Reward Distribution Service
+ * FolkCompute — Reward Distribution Service
  * =============================================
  * Bridges the backend coordinator to the on-chain RewardEscrowV2 contract.
  *
@@ -7,15 +7,15 @@
  *  1. Workers submit valid AI results → stored in the `results` table.
  *  2. At the end of each epoch (configurable interval), this service:
  *     a. Reads all valid results for the epoch from the DB.
- *     b. Calculates each worker's GWC reward based on tasks completed + accuracy.
+ *     b. Calculates each worker's FLKC reward based on tasks completed + accuracy.
  *     c. Builds a Merkle tree of (index, wallet, amount) leaves.
  *     d. Stores the tree and proofs in the `reward_epochs` and `reward_claims` tables.
  *     e. Publishes the Merkle root to the RewardEscrowV2 contract on-chain.
  *  3. Workers can call GET /api/rewards/:wallet to get their proof and claim on-chain.
  *
  * Reward Formula:
- *   base reward   = GWC_PER_TASK (default: 1 GWC per valid task)
- *   accuracy bonus = accuracy * GWC_ACCURACY_MULTIPLIER (default: 0.5 GWC per 100% accuracy)
+ *   base reward   = FLKC_PER_TASK (default: 1 FLKC per valid task)
+ *   accuracy bonus = accuracy * FLKC_ACCURACY_MULTIPLIER (default: 0.5 FLKC per 100% accuracy)
  *   total = (base + bonus) * tasks_completed
  */
 import { MerkleTree } from 'merkletreejs';
@@ -23,18 +23,18 @@ export interface WorkerReward {
     wallet: string;
     tasksCompleted: number;
     totalAccuracy: number;
-    amountGwc: number;
+    amountFlkc: number;
     amountWei: bigint;
 }
 export interface EpochResult {
     epoch: number;
     merkleRoot: string;
-    totalGwc: number;
+    totalFlkc: number;
     claims: WorkerReward[];
     txHash?: string;
 }
 /**
- * Calculate GWC rewards for all workers based on their valid results.
+ * Calculate FLKC rewards for all workers based on their valid results.
  * Optionally filter to results within a specific epoch window.
  */
 export declare function calculateRewards(sinceTimestamp?: number, untilTimestamp?: number): WorkerReward[];
@@ -61,7 +61,7 @@ export declare function getClaimsForWallet(wallet: string): {
     index: any;
     wallet: any;
     amountWei: any;
-    amountGwc: string;
+    amountFlkc: string;
     proof: any;
     claimed: boolean;
     epochStatus: any;

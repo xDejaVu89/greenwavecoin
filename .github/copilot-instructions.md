@@ -2,7 +2,7 @@
 - [x] Verify that the copilot-instructions.md file in the .github directory is created.
 
 - [x] Clarify Project Requirements
-	Desktop app for GreenWaveCoin: Electron + React + TypeScript, wallet (WalletConnect, hardware), DEX trading, compute rewards dashboard, IPC for Rust worker integration.
+	Desktop app for FolkCompute: Electron + React + TypeScript, wallet (WalletConnect, hardware), DEX trading, compute rewards dashboard, IPC for Rust worker integration.
 
 - [x] Scaffold the Project
 	Electron main/renderer/preload structure created with Vite bundler for renderer, TypeScript configs, package.json with scripts.

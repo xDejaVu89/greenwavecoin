@@ -1,4 +1,4 @@
-# 🚀 GreenWaveCoin - Complete Deployment Workflow
+# 🚀 FolkCompute - Complete Deployment Workflow
 
 **Quick Reference Guide**
 
@@ -6,9 +6,7 @@
 
 ## Current Status
 
-✅ **Code:** Production-ready (59/59 tests passing)  
-⏳ **Infrastructure:** Ready (scripts created)  
-📋 **Checklist:** 1/9 required items complete
+FolkCompute is not deployed. There is no multisig, no funded audit, and no bug bounty. Figures such as $15k–$50k below are outside price ranges, not a budget this project has committed. Archived GreenWaveCoin (LEGACY_GWC) launch claims live in `legacy/gwc/docs`.
 
 ---
 
@@ -231,14 +229,12 @@ Already configured in `hardhat.config.ts`:
 ## Support & Resources
 
 **Documentation:**
-- Start: `PRE_DEPLOYMENT_GUIDE.md` ← **Step-by-step walkthrough**
-- Reference: `LAUNCH_READY.md` ← **Complete guide**
-- Operations: `docs/OPERATIONS_RUNBOOK.md`
+- Current overview: `README.md` and `SECURITY.md`
+- Archived GreenWaveCoin (LEGACY_GWC) launch notes: `legacy/gwc/docs/`
+- Operations notes: `docs/OPERATIONS_RUNBOOK.md` (not a staffed on-call process)
 
 **Getting Help:**
-- Security: security@greenwavecoin.io (DO NOT post publicly)
-- General: hello@greenwavecoin.io
-- Bug Bounty: bounty@greenwavecoin.io
+- Security placeholder: security@folkcompute.com (mailbox not set up; no bug bounty)
 
 **External Resources:**
 - Hardhat Docs: https://hardhat.org/

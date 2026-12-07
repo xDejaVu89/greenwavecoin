@@ -36,7 +36,7 @@ async function main() {
 
   console.log("Timelock:", timelockAddress);
 
-  const timelock = await ethers.getContractAt("GreenWaveTimelock", timelockAddress);
+  const timelock = await ethers.getContractAt("FolkComputeTimelock", timelockAddress);
 
   const PROPOSER_ROLE = await timelock.PROPOSER_ROLE();
   const EXECUTOR_ROLE = await timelock.EXECUTOR_ROLE();

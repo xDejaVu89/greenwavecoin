@@ -8,6 +8,7 @@ import "hardhat-contract-sizer";
 import "hardhat-gas-reporter";
 import "@typechain/hardhat";
 import "@nomicfoundation/hardhat-verify";
+import "solidity-coverage";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -103,7 +104,7 @@ const config: HardhatUserConfig = {
     runOnCompile: true,
     disambiguatePaths: false,
     strict: true,
-    only: ["GreenWaveCoin"]
+    only: ["FolkCompute"]
   },
 
   // etherscan config is attached below as `any` to avoid HardhatUserConfig typing issues

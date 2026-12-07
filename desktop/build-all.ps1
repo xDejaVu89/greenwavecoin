@@ -1,6 +1,6 @@
-# Build script for complete GreenWaveCoin desktop application
+# Build script for complete FolkCompute desktop application
 
-Write-Host "Building GreenWaveCoin Desktop..." -ForegroundColor Green
+Write-Host "Building FolkCompute Desktop..." -ForegroundColor Green
 
 # Build Rust compute worker
 Write-Host "`n[1/3] Building Rust compute worker..." -ForegroundColor Cyan

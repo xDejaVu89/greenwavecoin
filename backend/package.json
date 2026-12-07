@@ -1,7 +1,7 @@
 {
-  "name": "gwc-backend-coordinator",
+  "name": "flkc-backend-coordinator",
   "version": "1.0.0",
-  "description": "Backend coordinator for GreenWaveCoin compute rewards",
+  "description": "Backend coordinator for FolkCompute compute rewards",
   "main": "dist/index.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
@@ -12,7 +12,7 @@
     "lint:fix": "eslint src --ext .ts --fix"
   },
   "keywords": [
-    "greenwave",
+    "folkcompute",
     "compute",
     "rewards",
     "blockchain"

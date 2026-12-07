@@ -1,4 +1,4 @@
-name: Build GreenWaveCoin Worker
+name: Build FolkCompute Worker
 
 on:
   push:
@@ -31,32 +31,32 @@ jobs:
       - name: Build Windows .exe
         working-directory: ai-worker
         run: |
-          pyinstaller GreenWaveCoin-Worker.spec
+          pyinstaller FolkCompute-Worker.spec
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GreenWaveCoin-Worker-Windows
-          path: ai-worker/dist/GreenWaveCoin-Worker.exe
+          name: FolkCompute-Worker-Windows
+          path: ai-worker/dist/FolkCompute-Worker.exe
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: ai-worker/dist/GreenWaveCoin-Worker.exe
+          files: ai-worker/dist/FolkCompute-Worker.exe
           body: |
-            ## GreenWaveCoin Worker ${{ github.ref_name }}
+            ## FolkCompute Worker ${{ github.ref_name }}
 
             ### Windows Download
-            Download `GreenWaveCoin-Worker.exe` below — no Python installation required.
+            Download `FolkCompute-Worker.exe` below — no Python installation required.
 
             ### How to use
-            1. Download `GreenWaveCoin-Worker.exe`
+            1. Download `FolkCompute-Worker.exe`
             2. Double-click to run
             3. Enter your Ethereum wallet address
             4. Click **Start Worker**
 
-            Your PC will begin running AI experiments and earning GWC tokens automatically.
+            Your PC will begin running AI experiments and earning FLKC tokens automatically.
 
             ### What's new in ${{ github.ref_name }}
             - Fixed hash verification — task completions now correctly validated by the coordinator
@@ -90,18 +90,18 @@ jobs:
       - name: Build macOS binary
         working-directory: ai-worker
         run: |
-          pyinstaller GreenWaveCoin-Worker.spec
+          pyinstaller FolkCompute-Worker.spec
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GreenWaveCoin-Worker-macOS
-          path: ai-worker/dist/GreenWaveCoin-Worker
+          name: FolkCompute-Worker-macOS
+          path: ai-worker/dist/FolkCompute-Worker
 
       - name: Add macOS binary to release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: ai-worker/dist/GreenWaveCoin-Worker
+          files: ai-worker/dist/FolkCompute-Worker
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

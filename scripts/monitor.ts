@@ -19,7 +19,7 @@ if (!PROXY_ADDRESS) {
 }
 
 // Load ABI from artifacts (project should be compiled first)
-const artifactPath = path.join(__dirname, "..", "artifacts", "contracts", "GreenWaveCoin.sol", "GreenWaveCoin.json");
+const artifactPath = path.join(__dirname, "..", "artifacts", "contracts", "FolkCompute.sol", "FolkCompute.json");
 let abi: any;
 try {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -103,14 +103,14 @@ app.get("/prometheus", async (_req, res) => {
     const totalSupply = (await contract.totalSupply()).toString();
     const eventsStored = countEvents();
     res.set('Content-Type', 'text/plain');
-    res.send(`# HELP gwc_total_supply Total supply of GreenWaveCoin in wei\n# TYPE gwc_total_supply gauge\ngwc_total_supply ${totalSupply}\n# HELP gwc_events_stored Number of transfer events persisted\n# TYPE gwc_events_stored gauge\ngwc_events_stored ${eventsStored}\n# HELP gwc_transfer_counter Transfers observed since start\n# TYPE gwc_transfer_counter counter\ngwc_transfer_counter ${transferCounter}\n`);
+    res.send(`# HELP flkc_total_supply Total supply of FolkCompute in wei\n# TYPE flkc_total_supply gauge\nflkc_total_supply ${totalSupply}\n# HELP flkc_events_stored Number of transfer events persisted\n# TYPE flkc_events_stored gauge\nflkc_events_stored ${eventsStored}\n# HELP flkc_transfer_counter Transfers observed since start\n# TYPE flkc_transfer_counter counter\nflkc_transfer_counter ${transferCounter}\n`);
   } catch (err: any) {
     res.status(500).send(String(err));
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`GreenWaveCoin monitor listening on http://localhost:${PORT}`);
+  console.log(`FolkCompute monitor listening on http://localhost:${PORT}`);
   console.log(`Connected to RPC ${RPC_URL}`);
   console.log(`Monitoring proxy ${PROXY_ADDRESS}`);
 });
@@ -119,9 +119,9 @@ app.listen(PORT, () => {
 app.get('/ui', (_req, res) => {
   res.send(`<!doctype html>
 <html>
-<head><meta charset="utf-8"><title>GreenWaveCoin Monitor</title></head>
+<head><meta charset="utf-8"><title>FolkCompute Monitor</title></head>
 <body>
-<h1>GreenWaveCoin Monitor</h1>
+<h1>FolkCompute Monitor</h1>
 <div id="stats"></div>
 <ul id="events"></ul>
 <script>

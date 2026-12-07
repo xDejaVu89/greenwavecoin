@@ -1,8 +1,8 @@
-# GreenWaveCoin Upgrade Guide
+# FolkCompute Upgrade Guide
 
 ## Overview
 
-GreenWaveCoin and GreenWaveStaking use the **UUPS (Universal Upgradeable Proxy Standard)** pattern for upgradeability. This allows the implementation contract to be upgraded while preserving the contract address and state.
+FolkCompute and FolkComputeStaking use the **UUPS (Universal Upgradeable Proxy Standard)** pattern for upgradeability. This allows the implementation contract to be upgraded while preserving the contract address and state.
 
 ## ⚠️ Critical Safety Rules
 
@@ -26,7 +26,7 @@ When creating a new implementation, you MUST:
 
 ### 3. **Storage Gap Management**
 
-Current storage layout for GreenWaveCoin:
+Current storage layout for FolkCompute:
 ```solidity
 // State variables (in order)
 bool public timelockEnabled;
@@ -75,8 +75,8 @@ uint256 public newVariable; // This breaks storage layout!
 Create a new implementation contract:
 
 ```typescript
-// contracts/GreenWaveCoinV2.sol
-contract GreenWaveCoinV2 is GreenWaveCoin {
+// contracts/FolkComputeV2.sol
+contract FolkComputeV2 is FolkCompute {
     // Add new storage variables BEFORE the gap
     uint256 public newFeature;
     
@@ -106,10 +106,10 @@ import { ethers, upgrades } from "hardhat";
 async function validateUpgrade() {
   const proxyAddress = "0x..."; // Your deployed proxy address
   
-  const GreenWaveCoinV2 = await ethers.getContractFactory("GreenWaveCoinV2");
+  const FolkComputeV2 = await ethers.getContractFactory("FolkComputeV2");
   
   // This will throw an error if storage layout is incompatible
-  await upgrades.validateUpgrade(proxyAddress, GreenWaveCoinV2, {
+  await upgrades.validateUpgrade(proxyAddress, FolkComputeV2, {
     kind: "uups"
   });
   
@@ -130,23 +130,23 @@ async function proposeUpgrade() {
   const TIMELOCK_ADDRESS = "0x..."; // Your timelock
   
   // Deploy new implementation
-  const GreenWaveCoinV2 = await ethers.getContractFactory("GreenWaveCoinV2");
+  const FolkComputeV2 = await ethers.getContractFactory("FolkComputeV2");
   const newImplementation = await upgrades.prepareUpgrade(
     PROXY_ADDRESS, 
-    GreenWaveCoinV2,
+    FolkComputeV2,
     { kind: "uups" }
   );
   
   console.log("New implementation deployed:", newImplementation);
   
   // Encode the upgrade call
-  const token = await ethers.getContractAt("GreenWaveCoin", PROXY_ADDRESS);
+  const token = await ethers.getContractAt("FolkCompute", PROXY_ADDRESS);
   const upgradeData = token.interface.encodeFunctionData("upgradeTo", [
     newImplementation
   ]);
   
   // Create timelock proposal
-  const timelock = await ethers.getContractAt("GreenWaveTimelock", TIMELOCK_ADDRESS);
+  const timelock = await ethers.getContractAt("FolkComputeTimelock", TIMELOCK_ADDRESS);
   
   const eta = Math.floor(Date.now() / 1000) + (await timelock.delay()).toNumber() + 100;
   const salt = ethers.solidityPackedKeccak256(["string"], ["upgrade-v2"]);
@@ -180,12 +180,12 @@ async function executeUpgrade() {
   const NEW_IMPLEMENTATION = "0x..."; // From prepareUpgrade
   const TIMELOCK_ADDRESS = "0x...";
   
-  const token = await ethers.getContractAt("GreenWaveCoin", PROXY_ADDRESS);
+  const token = await ethers.getContractAt("FolkCompute", PROXY_ADDRESS);
   const upgradeData = token.interface.encodeFunctionData("upgradeTo", [
     NEW_IMPLEMENTATION
   ]);
   
-  const timelock = await ethers.getContractAt("GreenWaveTimelock", TIMELOCK_ADDRESS);
+  const timelock = await ethers.getContractAt("FolkComputeTimelock", TIMELOCK_ADDRESS);
   const salt = ethers.solidityPackedKeccak256(["string"], ["upgrade-v2"]);
   
   // Execute the upgrade
@@ -232,17 +232,17 @@ import { ethers } from "hardhat";
 import * as fs from "fs";
 
 async function checkStorage() {
-  const contract = await ethers.getContractFactory("GreenWaveCoin");
+  const contract = await ethers.getContractFactory("FolkCompute");
   
   // Get storage layout from compilation artifacts
-  const artifact = await ethers.artifacts.readArtifact("GreenWaveCoin");
+  const artifact = await ethers.artifacts.readArtifact("FolkCompute");
   const buildInfo = await ethers.artifacts.getBuildInfo(
-    `contracts/GreenWaveCoin.sol:GreenWaveCoin`
+    `contracts/FolkCompute.sol:FolkCompute`
   );
   
   if (buildInfo) {
-    const layout = buildInfo.output.contracts["contracts/GreenWaveCoin.sol"]
-      ["GreenWaveCoin"].storageLayout;
+    const layout = buildInfo.output.contracts["contracts/FolkCompute.sol"]
+      ["FolkCompute"].storageLayout;
     
     fs.writeFileSync(
       "storage-layout.json",
@@ -263,8 +263,8 @@ async function checkStorage() {
 ### Adding a New Feature
 
 ```solidity
-// contracts/GreenWaveCoinV2.sol
-contract GreenWaveCoinV2 is GreenWaveCoin {
+// contracts/FolkComputeV2.sol
+contract FolkComputeV2 is FolkCompute {
     // New state variable (MUST be at end, before gap)
     mapping(address => bool) public whitelist;
     uint256[49] private __gap; // Reduced from 50
@@ -294,8 +294,8 @@ contract GreenWaveCoinV2 is GreenWaveCoin {
 ### Fixing a Bug
 
 ```solidity
-// contracts/GreenWaveCoinV2.sol
-contract GreenWaveCoinV2 is GreenWaveCoin {
+// contracts/FolkComputeV2.sol
+contract FolkComputeV2 is FolkCompute {
     // No new storage needed for bug fix
     // Keep gap at 50
     uint256[50] private __gap;
@@ -315,8 +315,8 @@ contract GreenWaveCoinV2 is GreenWaveCoin {
 ### Changing Fee Logic
 
 ```solidity
-// contracts/GreenWaveCoinV2.sol
-contract GreenWaveCoinV2 is GreenWaveCoin {
+// contracts/FolkComputeV2.sol
+contract FolkComputeV2 is FolkCompute {
     // New fee structure
     uint256 public dynamicFeeRate;
     mapping(address => uint256) public userTiers;
@@ -358,13 +358,13 @@ Always test on testnet first:
 import { expect } from "chai";
 import { ethers, upgrades } from "hardhat";
 
-describe("GreenWaveCoin Upgrade", function() {
+describe("FolkCompute Upgrade", function() {
   it("Should upgrade to V2 while preserving state", async function() {
     // Deploy V1
-    const GreenWaveCoinV1 = await ethers.getContractFactory("GreenWaveCoin");
+    const FolkComputeV1 = await ethers.getContractFactory("FolkCompute");
     const token = await upgrades.deployProxy(
-      GreenWaveCoinV1,
-      ["GreenWaveCoin", "GWC", deployer.address, treasury.address],
+      FolkComputeV1,
+      ["FolkCompute", "FLKC", deployer.address, treasury.address],
       { kind: "uups" }
     );
     
@@ -373,8 +373,8 @@ describe("GreenWaveCoin Upgrade", function() {
     const balance = await token.balanceOf(deployer.address);
     
     // Upgrade to V2
-    const GreenWaveCoinV2 = await ethers.getContractFactory("GreenWaveCoinV2");
-    const upgraded = await upgrades.upgradeProxy(token, GreenWaveCoinV2);
+    const FolkComputeV2 = await ethers.getContractFactory("FolkComputeV2");
+    const upgraded = await upgrades.upgradeProxy(token, FolkComputeV2);
     
     // Verify state preserved
     expect(await upgraded.totalSupply()).to.equal(totalSupply);

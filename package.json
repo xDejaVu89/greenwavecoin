@@ -1,5 +1,5 @@
 {
-  "name": "greenwavecoin",
+  "name": "folkcompute",
   "version": "1.0.0",
   "scripts": {
     "test": "hardhat test",
@@ -12,7 +12,7 @@
     "test:gas": "REPORT_GAS=true hardhat test",
     "lint": "solhint 'contracts/**/*.sol'",
     "lint:fix": "solhint 'contracts/**/*.sol' --fix",
-    "slither": "docker run --rm -v %cd%:/project -w /project trailofbits/slither slither contracts/GreenWaveCoin.sol || true",
+    "slither": "docker run --rm -v %cd%:/project -w /project trailofbits/slither slither contracts/FolkCompute.sol || true",
     "docs:dev": "cd docs && npx serve",
     "verify": "hardhat verify --network",
     "size": "hardhat size-contracts",
@@ -26,7 +26,7 @@
   "keywords": [],
   "author": "",
   "license": "MIT",
-  "description": "GreenWaveCoin - An ERC20 token implementation",
+  "description": "FolkCompute - An ERC20 token implementation",
   "devDependencies": {
     "@nomicfoundation/hardhat-chai-matchers": "^2.1.0",
     "@nomicfoundation/hardhat-ethers": "^3.1.2",
@@ -55,6 +55,7 @@
     "keccak256": "^1.0.6",
     "merkletreejs": "^0.6.0",
     "solhint": "^6.0.1",
+    "solidity-coverage": "^0.8.16",
     "ts-node": "^10.9.1",
     "typechain": "^8.3.2",
     "typescript": "^5.0.4"

@@ -64,7 +64,7 @@ async function main() {
     
     // Epoch 0 for initial setup, total amount will be calculated from database
     const epoch = 0;
-    // For now, use a large total (we have 100K GWC in escrow)
+    // For now, use a large total (we have 100K FLKC in escrow)
     const totalAmount = ethers.parseEther("100000");
     
     const tx = await escrow.setMerkleRoot(epoch, merkleRoot, totalAmount);

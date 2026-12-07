@@ -1,3 +1,8 @@
+/**
+ * LEGACY_GWC: targets the retired GreenWaveCoin deployment.
+ * Addresses here are not FolkCompute (FLKC) contracts.
+ * Do not run this against mainnet or testnet as part of a FolkCompute launch.
+ */
 import { ethers } from "ethers";
 import axios from "axios";
 import * as dotenv from "dotenv";
@@ -7,7 +12,7 @@ dotenv.config();
 const AMOY_RPC = process.env.AMOY_RPC_URL || "https://rpc-amoy.polygon.technology";
 const PRIVATE_KEY = process.env.PRIVATE_KEY;
 const NEW_ESCROW = process.env.ESCROW_ADDRESS || "0x9Ad4250d363DC6781717B731242ac9EC1F3B2a3b";
-const GWC_TOKEN = "0x6D938b4C48300A29905FBa272cCdC1207538865f";
+const LEGACY_GWC_TOKEN = "0x6D938b4C48300A29905FBa272cCdC1207538865f";
 const USERNAME = process.env.FAH_USERNAME || "Anonymous";
 const USE_SINGLE_LEAF = process.env.SINGLE_LEAF === "1";
 
@@ -15,7 +20,7 @@ const ESCROW_ABI = [
   "function claim(uint256 index, address account, uint256 amount, bytes32[] calldata merkleProof)",
 ];
 
-const GWC_ABI = [
+const LEGACY_GWC_ABI = [
   "function balanceOf(address account) view returns (uint256)",
   "function symbol() view returns (string)",
 ];
@@ -28,7 +33,7 @@ async function main() {
   const backendUrl = process.env.BACKEND_URL || "http://localhost:3000";
 
   // Pre: read balances
-  const token = new ethers.Contract(GWC_TOKEN, GWC_ABI, provider);
+  const token = new ethers.Contract(LEGACY_GWC_TOKEN, LEGACY_GWC_ABI, provider);
   const symbol = await token.symbol();
   const before = await token.balanceOf(wallet.address);
   console.log("Wallet:", wallet.address);

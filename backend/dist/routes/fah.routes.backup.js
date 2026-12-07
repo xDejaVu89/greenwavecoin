@@ -22,7 +22,7 @@ router.post('/verify-workunit', async (req, res) => {
         const response = await axios_1.default.get(fahApiUrl, {
             timeout: 10000,
             headers: {
-                'User-Agent': 'GreenWaveCoin/1.0'
+                'User-Agent': 'FolkCompute/1.0'
             }
         });
         if (!response.data) {
@@ -50,7 +50,7 @@ router.post('/verify-workunit', async (req, res) => {
             createdAt: existingVerification?.createdAt || new Date(),
             updatedAt: new Date()
         });
-        console.log(`Verified FAH user ${username}: ${totalCredits} total credits, ${claimableCredits} claimable = ${rewardAmount} GWC`);
+        console.log(`Verified FAH user ${username}: ${totalCredits} total credits, ${claimableCredits} claimable = ${rewardAmount} FLKC`);
         return res.json({
             success: true,
             username: userData.name,
@@ -87,7 +87,7 @@ router.get('/stats/:username', async (req, res) => {
         const response = await axios_1.default.get(fahApiUrl, {
             timeout: 10000,
             headers: {
-                'User-Agent': 'GreenWaveCoin/1.0'
+                'User-Agent': 'FolkCompute/1.0'
             }
         });
         if (!response.data) {
@@ -103,7 +103,7 @@ router.get('/stats/:username', async (req, res) => {
             totalCredits: userData.score || 0,
             workUnits: userData.wus || 0,
             teams: userData.teams || [],
-            potentialReward: ((userData.score || 0) / 1000).toFixed(4) + ' GWC'
+            potentialReward: ((userData.score || 0) / 1000).toFixed(4) + ' FLKC'
         });
     }
     catch (error) {
@@ -138,7 +138,7 @@ router.get('/claims/:walletAddress', async (req, res) => {
                 totalCredits: claim.totalCredits,
                 lastClaimedCredits: claim.lastClaimedCredits,
                 claimableCredits,
-                claimableReward: `${claimableReward} GWC`,
+                claimableReward: `${claimableReward} FLKC`,
                 verified: claim.verified,
                 lastUpdated: claim.updatedAt.toISOString()
             };
@@ -146,7 +146,7 @@ router.get('/claims/:walletAddress', async (req, res) => {
         return res.json({
             success: true,
             walletAddress,
-            totalPendingReward: claimsWithDetails.reduce((sum, claim) => sum + parseFloat(claim.claimableReward), 0).toFixed(4) + ' GWC',
+            totalPendingReward: claimsWithDetails.reduce((sum, claim) => sum + parseFloat(claim.claimableReward), 0).toFixed(4) + ' FLKC',
             claims: claimsWithDetails
         });
     }

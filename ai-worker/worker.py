@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-GreenWaveCoin AI Algorithm Worker
+FolkCompute AI Algorithm Worker
 ==================================
-Distributed AI algorithm research node for the GreenWaveCoin network.
+Distributed AI algorithm research node for the FolkCompute network.
 Tests neural network configurations on a benchmark dataset and reports
-accuracy + training time back to the coordinator in exchange for GWC tokens.
+accuracy + training time back to the coordinator in exchange for FLKC tokens.
 
 Usage:
     python3 worker.py --backend http://localhost:3000 --wallet 0xYourAddress
@@ -56,7 +56,7 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
 )
-log = logging.getLogger("gwc-worker")
+log = logging.getLogger("flkc-worker")
 
 # ---------------------------------------------------------------------------
 # Graceful shutdown
@@ -276,7 +276,7 @@ class BackendClient:
 
         headers = {
             "Content-Type": "application/json",
-            "User-Agent": "GreenWaveCoin-AI-Worker/1.1",
+            "User-Agent": "FolkCompute-AI-Worker/1.1",
         }
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
@@ -363,10 +363,10 @@ def run_worker(backend_url: str, wallet: str, api_key: str,
     client = BackendClient(backend_url, wallet, api_key=api_key, max_retries=max_retries)
 
     log.info("=" * 60)
-    log.info("GreenWaveCoin AI Worker v1.1")
+    log.info("FolkCompute AI Worker v1.1")
     log.info(f"  Backend  : {backend_url}")
     log.info(f"  Wallet   : {wallet}")
-    log.info(f"  Auth     : {'enabled' if api_key else 'disabled'}")
+    log.info("  Auth     : enabled")
     log.info(f"  PyTorch  : {'available' if TORCH_AVAILABLE else 'NOT available (numpy fallback)'}")
     log.info(f"  Poll     : every {poll_interval}s")
     log.info("=" * 60)
@@ -438,7 +438,7 @@ def run_worker(backend_url: str, wallet: str, api_key: str,
 # ---------------------------------------------------------------------------
 
 def main():
-    parser = argparse.ArgumentParser(description="GreenWaveCoin AI Algorithm Worker")
+    parser = argparse.ArgumentParser(description="FolkCompute AI Algorithm Worker")
     parser.add_argument(
         "--backend",
         default=os.environ.get("BACKEND_BASE_URL", "http://localhost:3000"),
@@ -474,6 +474,10 @@ def main():
 
     if not args.wallet.startswith("0x") or len(args.wallet) != 42:
         log.error("Invalid wallet address. Must be a 42-character 0x-prefixed Ethereum address.")
+        sys.exit(1)
+
+    if not args.api_key:
+        log.error("WORKER_API_KEY is required. The coordinator rejects worker requests when it is unset.")
         sys.exit(1)
 
     run_worker(

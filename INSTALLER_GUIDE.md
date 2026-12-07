@@ -1,4 +1,4 @@
-# 🚀 GreenWaveCoin - One-Click Windows Installer
+# 🚀 FolkCompute - One-Click Windows Installer
 
 ## ✅ YES! You can create a single .exe installer that users can download and install like any Windows program.
 
@@ -18,12 +18,12 @@
    ```
 
 3. **Find your installers in `desktop/release/`:**
-   - `GreenWaveCoin Setup 0.1.0.exe` - **Full Windows installer** (recommended)
-   - `GreenWaveCoin 0.1.0.exe` - Portable version (no install needed)
+   - `FolkCompute Setup 0.1.0.exe` - **Full Windows installer** (recommended)
+   - `FolkCompute 0.1.0.exe` - Portable version (no install needed)
 
 ### What the Installer Does:
 
-✅ Installs GreenWaveCoin to `C:\Program Files\GreenWaveCoin`  
+✅ Installs FolkCompute to `C:\Program Files\FolkCompute`  
 ✅ Creates Desktop shortcut  
 ✅ Creates Start Menu entry  
 ✅ Adds to Add/Remove Programs  
@@ -32,25 +32,25 @@
 ### Distributing to Users:
 
 **Option 1: Direct Download**
-- Upload `GreenWaveCoin Setup 0.1.0.exe` to your website
+- Upload `FolkCompute Setup 0.1.0.exe` to your website
 - Users download and run it
 - That's it!
 
 **Option 2: GitHub Releases**
-1. Go to https://github.com/xDejaVu89/greenwavecoin/releases
+1. Go to https://github.com/xDejaVu89/greenwavecoin/releases (LEGACY_GWC repository slug)
 2. Click "Create a new release"
 3. Tag: `v0.1.0`
-4. Upload `GreenWaveCoin Setup 0.1.0.exe`
+4. Upload `FolkCompute Setup 0.1.0.exe`
 5. Publish release
 6. Share the release link!
 
 ### User Experience:
 
-1. User downloads `GreenWaveCoin Setup 0.1.0.exe`
+1. User downloads `FolkCompute Setup 0.1.0.exe`
 2. Double-clicks the installer
 3. Clicks "Next" a few times
 4. App installs and creates shortcuts
-5. Click "GreenWaveCoin" from Start Menu to launch
+5. Click "FolkCompute" from Start Menu to launch
 6. Done!
 
 ### Important Notes:

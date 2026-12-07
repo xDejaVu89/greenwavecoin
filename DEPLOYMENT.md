@@ -1,6 +1,6 @@
-# GreenWaveCoin Deployment Guide
+# FolkCompute Deployment Guide
 
-This guide walks through deploying the complete GreenWaveCoin ecosystem: token, staking, and reward escrow contracts.
+This guide walks through deploying the complete FolkCompute ecosystem: token, staking, and reward escrow contracts.
 
 ## Prerequisites
 
@@ -50,7 +50,7 @@ npm run deploy -- --network mumbai
 ```
 
 This will deploy:
-1. GreenWaveCoin token (upgradeable)
+1. FolkCompute token (upgradeable)
 2. SimpleStaking contract
 3. RewardEscrowV2 contract
 
@@ -100,11 +100,11 @@ Edit `desktop/src/renderer/utils/contracts.ts`:
 ```typescript
 export const CONTRACTS = {
   137: { // Polygon
-    GWC_TOKEN: '0xYOUR_TOKEN_ADDRESS',
+    FLKC_TOKEN: '0xYOUR_TOKEN_ADDRESS',
     REWARD_ESCROW: '0xYOUR_ESCROW_ADDRESS',
   },
   80001: { // Mumbai
-    GWC_TOKEN: '0xYOUR_MUMBAI_TOKEN_ADDRESS',
+    FLKC_TOKEN: '0xYOUR_MUMBAI_TOKEN_ADDRESS',
     REWARD_ESCROW: '0xYOUR_MUMBAI_ESCROW_ADDRESS',
   },
 };
@@ -125,7 +125,7 @@ RPC_URL=https://polygon-rpc.com
 **Fund Contracts:**
 
 ```powershell
-# Transfer GWC to escrow for rewards
+# Transfer FLKC to escrow for rewards
 # Via Hardhat console or desktop app once connected
 ```
 
@@ -138,8 +138,8 @@ Option A: QuickSwap (Polygon) - Recommended for low budget
 1. Go to https://quickswap.exchange
 2. Connect founder wallet
 3. Click "Pool" → "Add Liquidity"
-4. Add GWC + MATIC pair
-5. Suggested: 50,000 GWC + 50 MATIC (~$50 at $1/MATIC)
+4. Add FLKC + MATIC pair
+5. Suggested: 50,000 FLKC + 50 MATIC (~$50 at $1/MATIC)
 6. Review LP token receipt
 7. Consider locking liquidity
 ```
@@ -148,7 +148,7 @@ Option B: Uniswap V3 (Ethereum) - Higher gas costs
 ```
 1. Go to https://app.uniswap.org
 2. Use concentrated liquidity for efficiency
-3. Add GWC + ETH pair
+3. Add FLKC + ETH pair
 4. Set price range carefully
 ```
 
@@ -159,7 +159,7 @@ Option B: Uniswap V3 (Ethereum) - Higher gas costs
 ```javascript
 // Set reward parameters
 const EPOCH_LENGTH = 24 * 60 * 60; // 24 hours
-const MAX_DAILY_EMISSION = ethers.utils.parseEther('1000'); // 1000 GWC/day
+const MAX_DAILY_EMISSION = ethers.utils.parseEther('1000'); // 1000 FLKC/day
 ```
 
 **Start Backend:**
@@ -182,7 +182,7 @@ await escrow.grantRole(MERKLE_SETTER_ROLE, backendAddress);
 
 1. **Deployment Key**: Rotate after deployment
 2. **Timelock**: Use for admin functions (upgrade, pause, fee changes)
-3. **Multisig**: Require 3-of-5 for critical operations
+3. **Multisig**: None is deployed. A later admin setup would need its own threshold; do not describe a 3-of-5 Safe as already in place.
 4. **Backend Key**: Separate key for Merkle root setting, monitor closely
 
 ### Monitoring

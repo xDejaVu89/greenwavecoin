@@ -1,11 +1,11 @@
 "use strict";
 /**
- * GreenWaveCoin — SQLite Persistence Layer
+ * FolkCompute — SQLite Persistence Layer
  * ==========================================
  * Replaces the in-memory task/result store with a durable SQLite database.
  * Uses better-sqlite3 for synchronous, zero-dependency SQLite access.
  *
- * Database file location: controlled by DB_PATH env var (default: ./data/gwc.db)
+ * Database file location: controlled by DB_PATH env var (default: ./data/flkc.db)
  */
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
@@ -16,7 +16,7 @@ exports.deserializeResult = deserializeResult;
 const better_sqlite3_1 = __importDefault(require("better-sqlite3"));
 const path_1 = __importDefault(require("path"));
 const fs_1 = __importDefault(require("fs"));
-const DB_PATH = process.env.DB_PATH || path_1.default.join(__dirname, '../../data/gwc.db');
+const DB_PATH = process.env.DB_PATH || path_1.default.join(__dirname, '../../data/flkc.db');
 // Ensure the data directory exists
 const dbDir = path_1.default.dirname(DB_PATH);
 if (!fs_1.default.existsSync(dbDir)) {

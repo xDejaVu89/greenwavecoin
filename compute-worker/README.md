@@ -1,4 +1,4 @@
-# GreenWaveCoin Compute Worker
+# FolkCompute Compute Worker
 
 Rust-based worker that polls the backend for compute tasks, performs deterministic hashing, signs results, and submits them.
 

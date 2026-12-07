@@ -1,4 +1,4 @@
-# GreenWaveCoin Desktop - Integration Notes
+# FolkCompute Desktop - Integration Notes
 
 ## Compute Worker Integration
 

@@ -1,4 +1,4 @@
-# GreenWaveCoin Security Checklist
+# FolkCompute Security Checklist
 
 ## Pre-Deployment Security Review
 
@@ -224,8 +224,8 @@ Batch Transfer (5): 623,428 gas (avg 124,685 per transfer)
 
 ### Contract Size
 ```
-GreenWaveCoin: 17.911 KiB (within 24 KiB limit ✅)
-GreenWaveStaking: TBD
+FolkCompute: 17.911 KiB (within 24 KiB limit ✅)
+FolkComputeStaking: TBD
 ```
 
 ## Final Security Rating

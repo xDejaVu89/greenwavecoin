@@ -5,7 +5,7 @@ export interface FAHVerification {
   totalCredits: number;
   workUnits: number;
   lastClaimedCredits: number;
-  rewardAmount: string; // GWC tokens
+  rewardAmount: string; // FLKC tokens
   merkleProof?: string[];
   verified: boolean;
   createdAt: Date;

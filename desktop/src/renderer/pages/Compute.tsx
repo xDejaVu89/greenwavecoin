@@ -89,7 +89,7 @@ export default function Compute() {
             AI Research Network
           </h2>
           <p style={{ margin: '4px 0 0', color: '#888', fontSize: 13 }}>
-            Distributed Neural Architecture Search — earn GWC by contributing compute
+            Distributed Neural Architecture Search — earn FLKC by contributing compute
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -127,7 +127,7 @@ export default function Compute() {
       }}>
         <strong style={{ color: '#00c864' }}>How it works:</strong> Your computer runs small
         neural network experiments and reports results back to the coordinator. Each valid
-        experiment earns <strong style={{ color: '#fff' }}>GWC tokens</strong>. The best
+        experiment earns <strong style={{ color: '#fff' }}>FLKC tokens</strong>. The best
         configurations discovered are used to improve future AI efficiency.
         <br />
         <span style={{ color: '#666', fontSize: 12 }}>
@@ -206,8 +206,8 @@ export default function Compute() {
               icon: '🔒',
             },
             {
-              title: 'GWC Rewards',
-              desc: 'Workers earn GWC proportional to tasks completed and accuracy achieved. Higher-quality results earn more. Rewards are claimable via the smart contract.',
+              title: 'FLKC Rewards',
+              desc: 'Workers earn FLKC proportional to tasks completed and accuracy achieved. Higher-quality results earn more. Rewards are claimable via the smart contract.',
               icon: '💰',
             },
           ].map(card => (
@@ -241,7 +241,7 @@ export default function Compute() {
                   <th style={{ textAlign: 'right', padding: '8px 12px' }}>Tasks</th>
                   <th style={{ textAlign: 'right', padding: '8px 12px' }}>Avg Accuracy</th>
                   <th style={{ textAlign: 'right', padding: '8px 12px' }}>Compute Time</th>
-                  <th style={{ textAlign: 'right', padding: '8px 12px' }}>Est. GWC</th>
+                  <th style={{ textAlign: 'right', padding: '8px 12px' }}>Est. FLKC</th>
                 </tr>
               </thead>
               <tbody>
@@ -266,7 +266,7 @@ export default function Compute() {
                       {formatSeconds(entry.totalTrainingTimeSeconds)}
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'right', color: '#fff', fontWeight: 600 }}>
-                      {entry.estimatedGwcReward.toFixed(2)} GWC
+                      {entry.estimatedFlkcReward.toFixed(2)} FLKC
                     </td>
                   </tr>
                 ))}

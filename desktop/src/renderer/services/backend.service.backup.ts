@@ -91,7 +91,7 @@ class BackendService {
         totalCredits: 0,
         workUnits: 0,
         teams: [],
-        potentialReward: '0 GWC',
+        potentialReward: '0 FLKC',
         error: error.message || 'Failed to fetch FAH stats',
       };
     }
@@ -110,7 +110,7 @@ class BackendService {
       return {
         success: false,
         walletAddress,
-        totalPendingReward: '0 GWC',
+        totalPendingReward: '0 FLKC',
         claims: [],
         error: error.message || 'Failed to fetch pending claims',
       };

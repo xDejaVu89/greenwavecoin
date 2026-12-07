@@ -1,3 +1,8 @@
+/**
+ * LEGACY_GWC: targets the retired GreenWaveCoin deployment.
+ * Addresses here are not FolkCompute (FLKC) contracts.
+ * Do not run this against mainnet or testnet as part of a FolkCompute launch.
+ */
 import dotenv from 'dotenv';
 import path from 'path';
 // Load env from contracts/.env or project root .env

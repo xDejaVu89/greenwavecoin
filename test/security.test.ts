@@ -2,15 +2,15 @@ const { expect } = require("chai");
 const { ethers, upgrades } = require("hardhat");
 
 // Contract types
-type GreenWaveCoin = any;
-type GreenWaveStaking = any;
-type GreenWaveTimelock = any;
+type FolkCompute = any;
+type FolkComputeStaking = any;
+type FolkComputeTimelock = any;
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
 describe("Security Tests", function () {
-    let token: GreenWaveCoin;
-    let staking: GreenWaveStaking;
-    let timelock: GreenWaveTimelock;
+    let token: FolkCompute;
+    let staking: FolkComputeStaking;
+    let timelock: FolkComputeTimelock;
     let deployer: HardhatEthersSigner;
     let user1: HardhatEthersSigner;
     let user2: HardhatEthersSigner;
@@ -23,30 +23,30 @@ describe("Security Tests", function () {
         [deployer, user1, user2, treasury] = await ethers.getSigners();
 
         // Deploy token
-        const TokenFactory = await ethers.getContractFactory("GreenWaveCoin");
+        const TokenFactory = await ethers.getContractFactory("FolkCompute");
         token = (await upgrades.deployProxy(TokenFactory, [
-            "GreenWaveCoin",
-            "GWV",
+            "FolkCompute",
+            "FLKC",
             deployer.address,
             treasury.address
-        ], { initializer: 'initialize', kind: 'uups' })) as GreenWaveCoin;
+        ], { initializer: 'initialize', kind: 'uups' })) as FolkCompute;
 
         // Deploy staking
-        const StakingFactory = await ethers.getContractFactory("GreenWaveStaking");
+        const StakingFactory = await ethers.getContractFactory("FolkComputeStaking");
         staking = (await upgrades.deployProxy(StakingFactory, [
             token.target,
             500,
             STAKING_PERIOD
-        ], { initializer: 'initialize', kind: 'uups' })) as GreenWaveStaking;
+        ], { initializer: 'initialize', kind: 'uups' })) as FolkComputeStaking;
 
         // Deploy timelock
-        const TimelockFactory = await ethers.getContractFactory("GreenWaveTimelock");
+        const TimelockFactory = await ethers.getContractFactory("FolkComputeTimelock");
         timelock = (await upgrades.deployProxy(TimelockFactory, [
             TIMELOCK_DELAY,
             [deployer.address],
             [deployer.address],
             deployer.address
-        ], { initializer: 'initialize', kind: 'uups' })) as GreenWaveTimelock;
+        ], { initializer: 'initialize', kind: 'uups' })) as FolkComputeTimelock;
     });
 
     describe("Flash Loan Protection", function() {
@@ -195,13 +195,13 @@ describe("Security Tests", function () {
 
         it("should handle emergency token recovery", async function() {
             // Deploy test token
-            const TestTokenFactory = await ethers.getContractFactory("GreenWaveCoin");
+            const TestTokenFactory = await ethers.getContractFactory("FolkCompute");
             const testToken = (await upgrades.deployProxy(TestTokenFactory, [
                 "TestToken",
                 "TEST",
                 deployer.address,
                 treasury.address
-            ], { initializer: 'initialize', kind: 'uups' })) as GreenWaveCoin;
+            ], { initializer: 'initialize', kind: 'uups' })) as FolkCompute;
             
             await testToken.waitForDeployment();
 

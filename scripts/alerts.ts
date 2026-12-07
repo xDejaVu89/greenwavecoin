@@ -18,7 +18,7 @@ if (!PROXY_ADDRESS) {
 }
 
 // Load ABI
-const artifactPath = path.join(__dirname, '..', 'artifacts', 'contracts', 'GreenWaveCoin.sol', 'GreenWaveCoin.json');
+const artifactPath = path.join(__dirname, '..', 'artifacts', 'contracts', 'FolkCompute.sol', 'FolkCompute.json');
 let abi: any;
 try {
   // eslint-disable-next-line @typescript-eslint/no-var-requires

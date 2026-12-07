@@ -1,7 +1,7 @@
 import 'dotenv/config';
 
 async function main() {
-  const title = 'GreenWaveCoin Alert Test';
+  const title = 'FolkCompute Alert Test';
   const alerts = [
     'This is a test alert message from alerts-test.ts',
     'If you receive this, webhook configuration works.'
@@ -46,7 +46,7 @@ async function main() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: 'GWV Monitor',
+          username: 'FLKC Monitor',
           embeds: [{ title, description: summary, color: 0x2eb886, timestamp: new Date().toISOString() }]
         })
       });

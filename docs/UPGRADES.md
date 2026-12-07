@@ -26,7 +26,7 @@ const { ethers, upgrades } = require('hardhat');
 
 async function main() {
   const proxyAddress = process.env.PROXY_ADDRESS; // set in env or arg
-  const NewImpl = await ethers.getContractFactory('GreenWaveCoin');
+  const NewImpl = await ethers.getContractFactory('FolkCompute');
   await upgrades.upgradeProxy(proxyAddress, NewImpl);
   console.log('Upgrade complete');
 }

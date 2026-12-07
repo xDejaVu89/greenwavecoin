@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.19;
+pragma solidity ^0.8.28;
 
 import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
 import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /**
  * @title RewardEscrow
- * @notice Merkle-claim escrow for GWC compute rewards. Timelock or Safe sets root per epoch.
+ * @notice Merkle-claim escrow for FLKC compute rewards. Timelock or Safe sets root per epoch.
  */
 contract RewardEscrow is Ownable {
     IERC20 public immutable token;

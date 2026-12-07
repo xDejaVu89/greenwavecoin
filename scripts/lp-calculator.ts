@@ -29,7 +29,7 @@ const requiredETH = requiredValueUSD / ETH_PRICE; // matched by ETH side
 const requiredStablecoin = requiredValueUSD;
 
 console.log("💧 Liquidity Provisioning Calculator\n");
-console.log("  LP Token Amount       :", TOKEN_AMOUNT.toLocaleString(), "GWC");
+console.log("  LP Token Amount       :", TOKEN_AMOUNT.toLocaleString(), "FLKC");
 console.log("  Price (USD)           : $" + IMPLIED_PRICE.toFixed(6));
 console.log("  Token-side Value (USD): $" + requiredValueUSD.toLocaleString());
 console.log("\n📊 Capital Requirements (provide the other half):");

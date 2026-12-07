@@ -19,8 +19,8 @@ async function main() {
 
   const { tokenProxy, timelock, implementation, operationId, salt, minDelay } = artifact;
 
-  const token = await ethers.getContractAt('GreenWaveCoin', tokenProxy);
-  const timelockC = await ethers.getContractAt('GreenWaveTimelock', timelock);
+  const token = await ethers.getContractAt('FolkCompute', tokenProxy);
+  const timelockC = await ethers.getContractAt('FolkComputeTimelock', timelock);
 
   // Rebuild calldata
   const calldata = token.interface.encodeFunctionData('upgradeTo', [implementation]);
@@ -42,7 +42,7 @@ async function main() {
   console.log('✅ Executed tx:', receipt?.hash);
 
   // Post-check
-  const implAfter = await ethers.getContractAt('GreenWaveCoin', tokenProxy);
+  const implAfter = await ethers.getContractAt('FolkCompute', tokenProxy);
   const implAddress = await (implAfter as any).getAddress?.() || implementation;
   console.log('Implementation still:', implementation);
   console.log('Operation ID:', operationId);

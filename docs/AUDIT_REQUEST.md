@@ -1,12 +1,12 @@
-# Audit Request: GreenWaveCoin
+# Audit Request: FolkCompute
 
 Purpose
 -------
-Request a security audit for the `GreenWaveCoin` contract suite and associated deployment artifacts.
+Request a security audit for the `FolkCompute` contract suite and associated deployment artifacts.
 
 Scope
 -----
-- `contracts/GreenWaveCoin.sol` (primary)
+- `contracts/FolkCompute.sol` (primary)
 - Any auxiliary contracts used in tests or deployment (timelock, staking wrappers)
 - Upgradeability (UUPS pattern and `_authorizeUpgrade` logic)
 - Emergency controls (timelock, pause, emergencyWithdraw)

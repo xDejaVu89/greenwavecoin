@@ -17,7 +17,7 @@ async function testFlow() {
     
     if (verifyResponse.data.success) {
       console.log(`   ✅ Verified: ${verifyResponse.data.totalCredits.toLocaleString()} credits`);
-      console.log(`   💰 Reward: ${verifyResponse.data.rewardAmount} GWC\n`);
+      console.log(`   💰 Reward: ${verifyResponse.data.rewardAmount} FLKC\n`);
     } else {
       console.error(`   ❌ Verification failed: ${verifyResponse.data.error}\n`);
       return;
@@ -45,7 +45,7 @@ async function testFlow() {
       console.log(`   ✅ Proof generated!`);
       console.log(`   📜 Root: ${proofResponse.data.merkleRoot}`);
       console.log(`   🔢 Index: ${proofResponse.data.index}`);
-      console.log(`   💎 Amount: ${proofResponse.data.amount} GWC`);
+      console.log(`   💎 Amount: ${proofResponse.data.amount} FLKC`);
       console.log(`   🔐 Proof length: ${proofResponse.data.proof.length} hashes\n`);
     } else {
       console.error(`   ❌ Failed to get proof: ${proofResponse.data.error}\n`);

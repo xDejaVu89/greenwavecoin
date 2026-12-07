@@ -1,4 +1,4 @@
-# Backend Coordinator Spec: GreenWaveCoin Compute Rewards
+# Backend Coordinator Spec: FolkCompute Compute Rewards
 
 ## Purpose
 The backend coordinator is a Node.js service responsible for:

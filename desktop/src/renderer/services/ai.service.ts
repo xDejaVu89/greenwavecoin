@@ -1,5 +1,5 @@
 /**
- * GreenWaveCoin AI Research Network — Backend API Service
+ * FolkCompute AI Research Network — Backend API Service
  * Replaces the FAH backend service with AI-specific endpoints.
  */
 
@@ -26,7 +26,7 @@ export interface LeaderboardEntry {
   averageAccuracy: number;
   totalTrainingTimeSeconds: number;
   invalidSubmissions: number;
-  estimatedGwcReward: number;
+  estimatedFlkcReward: number;
 }
 
 export interface BestConfig {

@@ -67,5 +67,5 @@ jobs:
 
       - name: Run Slither (Docker)
         run: |
-          docker run --rm -v ${{ github.workspace }}:/project -w /project trailofbits/slither slither contracts/GreenWaveCoin.sol || true
+          docker run --rm -v ${{ github.workspace }}:/project -w /project trailofbits/slither slither contracts/FolkCompute.sol || true
         # Note: Slither may report findings that need manual triage. This CI step is informational by default.
