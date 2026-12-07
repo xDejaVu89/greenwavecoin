@@ -8,6 +8,7 @@ import "hardhat-contract-sizer";
 import "hardhat-gas-reporter";
 import "@typechain/hardhat";
 import "@nomicfoundation/hardhat-verify";
+import "solidity-coverage";
 import dotenv from "dotenv";
 
 dotenv.config();
