@@ -66,8 +66,8 @@ router.get('/leaderboard', (_req: Request, res: Response) => {
         averageAccuracy: avgAccuracy,
         totalTrainingTimeSeconds: Math.round(w.totalTrainingTime),
         invalidSubmissions: w.invalidSubmissions,
-        // Estimated GWC reward: 1 GWC per valid task + accuracy bonus
-        estimatedGwcReward: parseFloat(
+        // Estimated FLKC reward: 1 FLKC per valid task + accuracy bonus
+        estimatedFlkcReward: parseFloat(
           (w.tasksCompleted + w.totalAccuracy * 0.5).toFixed(4)
         ),
       };

@@ -10,7 +10,7 @@ function App() {
     <Router>
       <div className="app">
         <nav className="sidebar">
-          <h1>GreenWave</h1>
+          <h1>FolkCompute</h1>
           <ul>
             <li><Link to="/">Dashboard</Link></li>
             <li><Link to="/wallet">Wallet</Link></li>

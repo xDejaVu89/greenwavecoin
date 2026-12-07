@@ -1,6 +1,6 @@
 "use strict";
 /**
- * GreenWaveCoin — On-Chain Publisher Service
+ * FolkCompute — On-Chain Publisher Service
  * ============================================
  * Handles all interactions with the RewardEscrowV2 smart contract.
  * Publishes Merkle roots on-chain after each epoch is finalised.
@@ -79,7 +79,7 @@ class ChainService {
             throw new Error(`Epoch ${epoch} already has a Merkle root set on-chain: ${existingRoot}`);
         }
         console.log(`[CHAIN] Publishing epoch ${epoch} root: ${merkleRoot}`);
-        console.log(`[CHAIN] Total rewards: ${ethers_1.ethers.formatEther(totalWei)} GWC`);
+        console.log(`[CHAIN] Total rewards: ${ethers_1.ethers.formatEther(totalWei)} FLKC`);
         // Estimate gas first to catch errors early
         const gasEstimate = await this.escrow.setMerkleRoot.estimateGas(epoch, merkleRoot, totalWei);
         console.log(`[CHAIN] Estimated gas: ${gasEstimate.toString()}`);

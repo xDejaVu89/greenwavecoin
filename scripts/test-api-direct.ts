@@ -7,7 +7,7 @@ async function testDirect() {
     const response = await axios.get('https://api.foldingathome.org/user/Anonymous', {
       timeout: 10000,
       headers: {
-        'User-Agent': 'GreenWaveCoin/1.0'
+        'User-Agent': 'FolkCompute/1.0'
       }
     });
     

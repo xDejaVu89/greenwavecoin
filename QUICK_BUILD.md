@@ -14,8 +14,8 @@
    ```
 
 3. **Find your installer**:
-   - Installer: `desktop/release/GreenWaveCoin Setup 0.1.0.exe` (full installer)
-   - Portable: `desktop/release/GreenWaveCoin 0.1.0.exe` (no install needed)
+   - Installer: `desktop/release/FolkCompute Setup 0.1.0.exe` (full installer)
+   - Portable: `desktop/release/FolkCompute 0.1.0.exe` (no install needed)
 
 ## What users need:
 

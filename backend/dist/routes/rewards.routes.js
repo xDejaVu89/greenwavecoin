@@ -1,6 +1,6 @@
 "use strict";
 /**
- * GreenWaveCoin — Rewards API Routes
+ * FolkCompute — Rewards API Routes
  * ====================================
  * Connects the reward distribution service to the HTTP API.
  *
@@ -60,16 +60,16 @@ const router = (0, express_1.Router)();
 router.get('/preview', (_req, res) => {
     try {
         const rewards = (0, reward_service_1.calculateRewards)();
-        const totalGwc = rewards.reduce((sum, r) => sum + r.amountGwc, 0);
+        const totalFlkc = rewards.reduce((sum, r) => sum + r.amountFlkc, 0);
         res.json({
             preview: true,
             nextEpoch: (0, reward_service_1.getNextEpoch)(),
             workerCount: rewards.length,
-            totalGwc: totalGwc.toFixed(6),
+            totalFlkc: totalFlkc.toFixed(6),
             rewards: rewards.map(r => ({
                 wallet: r.wallet,
                 tasksCompleted: r.tasksCompleted,
-                amountGwc: r.amountGwc,
+                amountFlkc: r.amountFlkc,
             })),
         });
     }
@@ -130,7 +130,7 @@ router.get('/proof', (req, res) => {
             epochId: best.epoch,
             index: best.index,
             cumulativeAmount: best.amountWei,
-            amountGwc: best.amountGwc,
+            amountFlkc: best.amountFlkc,
             proof: best.proof,
             escrowAddress: process.env.ESCROW_ADDRESS || null,
         });
@@ -148,13 +148,13 @@ router.get('/:wallet', validate_1.validateWalletParam, (req, res) => {
     const { wallet } = req.params;
     try {
         const claims = (0, reward_service_1.getClaimsForWallet)(wallet);
-        const totalPendingGwc = claims
+        const totalPendingFlkc = claims
             .filter(c => !c.claimed && c.epochStatus === 'published')
-            .reduce((sum, c) => sum + parseFloat(c.amountGwc), 0);
+            .reduce((sum, c) => sum + parseFloat(c.amountFlkc), 0);
         res.json({
             wallet,
             claims,
-            totalPendingGwc: totalPendingGwc.toFixed(6),
+            totalPendingFlkc: totalPendingFlkc.toFixed(6),
             escrowAddress: process.env.ESCROW_ADDRESS || null,
         });
     }
@@ -175,7 +175,7 @@ router.post('/finalise-epoch', auth_1.requireAdminKey, (req, res) => {
             success: true,
             epoch: result.epoch,
             merkleRoot: result.merkleRoot,
-            totalGwc: result.totalGwc.toFixed(6),
+            totalFlkc: result.totalFlkc.toFixed(6),
             claimCount: result.claims.length,
             message: `Epoch ${epoch} finalised. Call POST /api/rewards/publish-epoch to push on-chain.`,
         });
@@ -207,7 +207,7 @@ router.post('/publish-epoch', auth_1.requireAdminKey, async (req, res) => {
         return res.status(409).json({ error: `Epoch ${epoch} is already published (tx: ${epochRow.tx_hash})` });
     }
     try {
-        const txHash = await chain_service_1.chainService.publishMerkleRoot(epoch, epochRow.merkle_root, BigInt(epochRow.total_gwc));
+        const txHash = await chain_service_1.chainService.publishMerkleRoot(epoch, epochRow.merkle_root, BigInt(epochRow.total_flkc));
         (0, reward_service_1.markEpochPublished)(epoch, txHash);
         res.json({
             success: true,

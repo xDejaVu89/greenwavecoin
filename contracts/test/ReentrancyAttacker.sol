@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
-import "../GreenWaveCoin.sol";
+import "../FolkCompute.sol";
 
 /**
  * @title ReentrancyAttacker
  * @dev Test contract that attempts to reenter during fee distribution
  */
 contract ReentrancyAttacker {
-    GreenWaveCoin public token;
+    FolkCompute public token;
     bool private attacking;
     
     constructor(address payable _token) {
-        token = GreenWaveCoin(_token);
+        token = FolkCompute(_token);
     }
 
     function attack() external {

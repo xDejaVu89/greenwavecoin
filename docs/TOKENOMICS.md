@@ -1,9 +1,9 @@
-# GreenWaveCoin Tokenomics (Draft)
+# FolkCompute Tokenomics (Draft)
 
 > Status: Draft – align parameters before mainnet deploy.
 
 ## Overview
-GreenWaveCoin is designed with sustainable governance, staking incentives, and a conservative initial float aimed at establishing a $21M initial circulating market capitalization ("target market cap") while preserving long-term upside and distribution fairness.
+FolkCompute is designed with sustainable governance, staking incentives, and a conservative initial float aimed at establishing a $21M initial circulating market capitalization ("target market cap") while preserving long-term upside and distribution fairness.
 
 ## Objectives
 - Establish an initial implied price consistent with target market cap.

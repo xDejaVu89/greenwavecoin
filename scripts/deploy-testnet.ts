@@ -1,13 +1,13 @@
 import { ethers, upgrades, run } from "hardhat";
-import { GreenWaveCoin, GreenWaveStaking, GreenWaveTimelock } from "../typechain-types";
+import { FolkCompute, FolkComputeStaking, FolkComputeTimelock } from "../typechain-types";
 import fs from "fs";
 
 /**
- * Testnet deployment script for GreenWaveCoin ecosystem
+ * Testnet deployment script for FolkCompute ecosystem
  * Simplified version for Sepolia testing
  */
 async function main() {
-  console.log("🧪 Starting GreenWaveCoin Testnet Deployment (Sepolia)...\n");
+  console.log("🧪 Starting FolkCompute Testnet Deployment (Sepolia)...\n");
 
   const [deployer] = await ethers.getSigners();
   const network = await ethers.provider.getNetwork();
@@ -25,8 +25,8 @@ async function main() {
   // ======================
   // Configuration (testnet values)
   // ======================
-  const TOKEN_NAME = "GreenWaveCoin";
-  const TOKEN_SYMBOL = "GWC";
+  const TOKEN_NAME = "FolkCompute";
+  const TOKEN_SYMBOL = "FLKC";
   const TREASURY_ADDRESS = deployer.address; // Testnet: use deployer as treasury
   
   // Timelock: 5 minutes delay for testing (fast rehearsal), vs 24h in production
@@ -51,17 +51,17 @@ async function main() {
   // ======================
   // Deploy Token
   // ======================
-  console.log("📝 [1/5] Deploying GreenWaveCoin (UUPS Proxy)...");
-  const GreenWaveCoinFactory = await ethers.getContractFactory("GreenWaveCoin");
+  console.log("📝 [1/5] Deploying FolkCompute (UUPS Proxy)...");
+  const FolkComputeFactory = await ethers.getContractFactory("FolkCompute");
   
   const token = await upgrades.deployProxy(
-    GreenWaveCoinFactory,
+    FolkComputeFactory,
     [TOKEN_NAME, TOKEN_SYMBOL, deployer.address, TREASURY_ADDRESS],
     { 
       kind: "uups",
       initializer: "initialize"
     }
-  ) as unknown as GreenWaveCoin;
+  ) as unknown as FolkCompute;
   
   await token.waitForDeployment();
   const tokenAddress = await token.getAddress();
@@ -73,17 +73,17 @@ async function main() {
   // ======================
   // Deploy Staking
   // ======================
-  console.log("📝 [2/5] Deploying GreenWaveStaking (UUPS Proxy)...");
-  const GreenWaveStakingFactory = await ethers.getContractFactory("GreenWaveStaking");
+  console.log("📝 [2/5] Deploying FolkComputeStaking (UUPS Proxy)...");
+  const FolkComputeStakingFactory = await ethers.getContractFactory("FolkComputeStaking");
   
   const staking = await upgrades.deployProxy(
-    GreenWaveStakingFactory,
+    FolkComputeStakingFactory,
     [tokenAddress, REWARD_RATE, MINIMUM_STAKING_PERIOD],
     { 
       kind: "uups",
       initializer: "initialize"
     }
-  ) as unknown as GreenWaveStaking;
+  ) as unknown as FolkComputeStaking;
   
   await staking.waitForDeployment();
   const stakingAddress = await staking.getAddress();
@@ -95,11 +95,11 @@ async function main() {
   // ======================
   // Deploy Timelock
   // ======================
-  console.log("📝 [3/5] Deploying GreenWaveTimelock (UUPS Proxy)...");
-  const GreenWaveTimelockFactory = await ethers.getContractFactory("GreenWaveTimelock");
+  console.log("📝 [3/5] Deploying FolkComputeTimelock (UUPS Proxy)...");
+  const FolkComputeTimelockFactory = await ethers.getContractFactory("FolkComputeTimelock");
 
   const timelock = await upgrades.deployProxy(
-    GreenWaveTimelockFactory,
+    FolkComputeTimelockFactory,
     [
       TIMELOCK_DELAY,
       [deployer.address], // proposers
@@ -110,7 +110,7 @@ async function main() {
       kind: "uups",
       initializer: "initialize"
     }
-  ) as unknown as GreenWaveTimelock;
+  ) as unknown as FolkComputeTimelock;
   
   await timelock.waitForDeployment();
   const timelockAddress = await timelock.getAddress();
@@ -243,9 +243,9 @@ async function main() {
   console.log("🎉 TESTNET DEPLOYMENT COMPLETE");
   console.log("=".repeat(60));
   console.log("\n📋 Contract Addresses:");
-  console.log("   GreenWaveCoin (Proxy):", tokenAddress);
-  console.log("   GreenWaveStaking (Proxy):", stakingAddress);
-  console.log("   GreenWaveTimelock:", timelockAddress);
+  console.log("   FolkCompute (Proxy):", tokenAddress);
+  console.log("   FolkComputeStaking (Proxy):", stakingAddress);
+  console.log("   FolkComputeTimelock:", timelockAddress);
   console.log("\n🔗 Etherscan Links:");
   console.log("   Token:", `https://sepolia.etherscan.io/address/${tokenAddress}`);
   console.log("   Staking:", `https://sepolia.etherscan.io/address/${stakingAddress}`);

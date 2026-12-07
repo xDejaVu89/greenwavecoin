@@ -33,7 +33,7 @@ function uniq<T>(arr: T[]): T[] { return Array.from(new Set(arr)); }
     ].filter((a): a is string => !!a && ethers.isAddress(a))
   );
 
-  const token: Contract = await ethers.getContractAt('GreenWaveCoin', tokenAddress);
+  const token: Contract = await ethers.getContractAt('FolkCompute', tokenAddress);
   const [name, symbol, decimalsBN, totalSupplyBN] = await Promise.all([
     token.name(),
     token.symbol(),

@@ -1,5 +1,5 @@
 import { ethers } from "hardhat";
-import { GreenWaveCoin, GreenWaveStaking, GreenWaveTimelock } from "../typechain-types";
+import { FolkCompute, FolkComputeStaking, FolkComputeTimelock } from "../typechain-types";
 import fs from "fs";
 
 /**
@@ -35,9 +35,9 @@ async function main() {
   const user2 = ethers.Wallet.createRandom().connect(ethers.provider);
   
   // Get contract instances
-  const token = (await ethers.getContractAt("GreenWaveCoin", deployment.contracts.token.proxy)) as unknown as GreenWaveCoin;
-  const staking = (await ethers.getContractAt("GreenWaveStaking", deployment.contracts.staking.proxy)) as unknown as GreenWaveStaking;
-  const timelock = (await ethers.getContractAt("GreenWaveTimelock", deployment.contracts.timelock)) as unknown as GreenWaveTimelock;
+  const token = (await ethers.getContractAt("FolkCompute", deployment.contracts.token.proxy)) as unknown as FolkCompute;
+  const staking = (await ethers.getContractAt("FolkComputeStaking", deployment.contracts.staking.proxy)) as unknown as FolkComputeStaking;
+  const timelock = (await ethers.getContractAt("FolkComputeTimelock", deployment.contracts.timelock)) as unknown as FolkComputeTimelock;
 
   console.log("Test accounts:");
   console.log("   Deployer:", deployer.address);
@@ -84,7 +84,7 @@ async function main() {
     console.log("   Decimals:", decimals);
     console.log("   Total Supply:", ethers.formatEther(totalSupply));
     
-    if (name === "GreenWaveCoin" && symbol === "GWC" && decimals === 18n) {
+    if (name === "FolkCompute" && symbol === "FLKC" && decimals === 18n) {
       console.log("   ✅ PASS\n");
       testsPassed++;
     } else {

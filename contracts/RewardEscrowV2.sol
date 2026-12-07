@@ -7,7 +7,7 @@ import { IStakingRequirement } from "./IStakingRequirement.sol";
 
 /**
  * @title RewardEscrowV2
- * @notice Merkle-claim escrow for GWC compute rewards with optional staking requirement.
+ * @notice Merkle-claim escrow for FLKC compute rewards with optional staking requirement.
  */
 contract RewardEscrowV2 is Ownable {
     IERC20 public immutable token;

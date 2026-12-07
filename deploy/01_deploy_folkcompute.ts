@@ -6,17 +6,17 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   const { deploy } = deployments;
   const { deployer } = await getNamedAccounts();
 
-  console.log(`Deploying GreenWaveCoin to ${network.name} with deployer ${deployer}`);
+  console.log(`Deploying FolkCompute to ${network.name} with deployer ${deployer}`);
 
-  const deployResult = await deploy('GreenWaveCoin', {
+  const deployResult = await deploy('FolkCompute', {
     from: deployer,
     proxy: {
       proxyContract: "UUPSProxy",
       execute: {
         methodName: "initialize",
         args: [
-          "GreenWaveCoin", // name
-          "GWC",          // symbol
+          "FolkCompute", // name
+          "FLKC",          // symbol
           deployer        // owner
         ],
       },
@@ -72,7 +72,7 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   return true;
 };
 
-func.tags = ['GreenWaveCoin'];
-func.id = 'deploy_greenwavecoin';
+func.tags = ['FolkCompute'];
+func.id = 'deploy_folkcompute';
 
 export default func;

@@ -21,7 +21,7 @@ async function startDashboard() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>GreenWaveCoin Gas Monitor</title>
+          <title>FolkCompute Gas Monitor</title>
           <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
           <style>
             body { font-family: Arial, sans-serif; margin: 20px; }
@@ -29,7 +29,7 @@ async function startDashboard() {
           </style>
         </head>
         <body>
-          <h1>GreenWaveCoin Gas Usage Dashboard</h1>
+          <h1>FolkCompute Gas Usage Dashboard</h1>
           <div id="transferChart" class="chart"></div>
           <div id="approvalChart" class="chart"></div>
           <div id="deploymentChart" class="chart"></div>

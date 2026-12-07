@@ -12,6 +12,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
+import { logAuthStartupWarnings } from './middleware/auth';
 
 dotenv.config();
 
@@ -40,7 +41,7 @@ app.use(cors({
     callback(new Error(`CORS: origin ${origin} not allowed`));
   },
   methods: ['GET', 'POST'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
 }));
 
 app.use(express.json({ limit: '64kb' }));
@@ -76,7 +77,7 @@ app.get('/health', (_req: Request, res: Response) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    network: 'GreenWaveCoin AI Research Network',
+    network: 'FolkCompute AI Research Network',
     version: process.env.npm_package_version || '1.0.0',
     ...taskService.getStats(),
   });
@@ -187,7 +188,7 @@ if (process.env.NODE_ENV !== 'test') {
       console.log(`[EPOCH] Auto-finalising epoch with ${pending.length} worker(s)...`);
       const epoch = getNextEpoch();
       const result = finaliseEpoch(epoch);
-      console.log(`[EPOCH] Epoch ${epoch} finalised — ${result.totalGwc.toFixed(2)} GWC across ${result.claims.length} workers`);
+      console.log(`[EPOCH] Epoch ${epoch} finalised — ${result.totalFlkc.toFixed(2)} FLKC across ${result.claims.length} workers`);
 
       if (chainService.isConfigured) {
         console.log(`[EPOCH] Publishing epoch ${epoch} on-chain...`);
@@ -195,7 +196,7 @@ if (process.env.NODE_ENV !== 'test') {
         const epochRow = db.prepare('SELECT * FROM reward_epochs WHERE epoch = ?').get(epoch) as any;
         try {
           const txHash = await chainService.publishMerkleRoot(
-            epoch, epochRow.merkle_root, BigInt(epochRow.total_gwc)
+            epoch, epochRow.merkle_root, BigInt(epochRow.total_flkc)
           );
           markEpochPublished(epoch, txHash);
           console.log(`[EPOCH] Epoch ${epoch} published on-chain: ${txHash}`);
@@ -211,11 +212,14 @@ if (process.env.NODE_ENV !== 'test') {
     }
   }, epochIntervalMs);
 
+  logAuthStartupWarnings();
+  const adminConfigured = Boolean(process.env.ADMIN_API_KEY?.trim());
+  const workerConfigured = Boolean(process.env.WORKER_API_KEY?.trim());
   app.listen(PORT, () => {
-    console.log(`🚀 GreenWaveCoin coordinator running on port ${PORT}`);
+    console.log(`🚀 FolkCompute coordinator running on port ${PORT}`);
     console.log(`   Environment : ${process.env.NODE_ENV || 'development'}`);
-    console.log(`   Auth        : ${process.env.ADMIN_API_KEY ? 'enabled' : 'DISABLED (set ADMIN_API_KEY)'}`);
-    console.log(`   Database    : ${process.env.DB_PATH || 'data/gwc.db'}`);
+    console.log(`   Auth        : admin ${adminConfigured ? 'enabled' : 'FAIL CLOSED'}, worker ${workerConfigured ? 'enabled' : 'FAIL CLOSED'}`);
+    console.log(`   Database    : ${process.env.DB_PATH || 'data/flkc.db'}`);
     console.log(`   Chain       : ${chainService.isConfigured ? 'configured' : 'NOT configured (manual publish mode)'}`);
     console.log(`   Epoch every : ${epochIntervalHours}h`);
   });

@@ -17,7 +17,7 @@ async function main() {
   if (DRY_RUN) {
     console.log('🏁 Running in DRY_RUN mode: network external checks will be skipped or downgraded to warnings.');
   }
-  console.log("📋 GreenWaveCoin Pre-Deployment Checklist\n");
+  console.log("📋 FolkCompute Pre-Deployment Checklist\n");
   console.log("=".repeat(70), "\n");
 
   const checklist: ChecklistItem[] = [

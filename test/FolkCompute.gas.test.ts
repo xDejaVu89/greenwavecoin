@@ -3,7 +3,7 @@ import { ethers, upgrades } from "hardhat";
 import { Contract } from "ethers";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-describe("GreenWaveCoin Gas Optimizations", function () {
+describe("FolkCompute Gas Optimizations", function () {
   let token: Contract;
   let deployer: HardhatEthersSigner;
   let users: HardhatEthersSigner[];
@@ -11,10 +11,10 @@ describe("GreenWaveCoin Gas Optimizations", function () {
 
   beforeEach(async function () {
     [deployer, ...users] = await ethers.getSigners();
-    const Factory = await ethers.getContractFactory("GreenWaveCoin");
+    const Factory = await ethers.getContractFactory("FolkCompute");
     token = (await upgrades.deployProxy(Factory, [
-      "GreenWaveCoin",
-      "GWV",
+      "FolkCompute",
+      "FLKC",
       deployer.address,
       deployer.address // Use deployer as treasury for gas tests
     ], { initializer: 'initialize', kind: 'uups' })) as any;

@@ -1,3 +1,8 @@
+/**
+ * LEGACY_GWC: targets the retired GreenWaveCoin deployment.
+ * Addresses here are not FolkCompute (FLKC) contracts.
+ * Do not run this against mainnet or testnet as part of a FolkCompute launch.
+ */
 import { ethers } from "ethers";
 import * as dotenv from "dotenv";
 
@@ -5,11 +10,11 @@ dotenv.config();
 
 const AMOY_RPC = process.env.AMOY_RPC_URL || "https://rpc-amoy.polygon.technology";
 const PRIVATE_KEY = process.env.PRIVATE_KEY;
-const GWC_TOKEN = "0x6D938b4C48300A29905FBa272cCdC1207538865f";
+const LEGACY_GWC_TOKEN = "0x6D938b4C48300A29905FBa272cCdC1207538865f";
 const OLD_ESCROW = "0x2F3F050Ba9701c18E852011258fe6FF858BC0ED0";
 const NEW_ESCROW = "0x9Ad4250d363DC6781717B731242ac9EC1F3B2a3b";
 
-const GWC_ABI = [
+const LEGACY_GWC_ABI = [
   "function balanceOf(address account) view returns (uint256)",
   "function totalSupply() view returns (uint256)",
   "function symbol() view returns (string)",
@@ -29,21 +34,21 @@ async function main() {
   const wallet = new ethers.Wallet(PRIVATE_KEY, provider);
   const walletAddress = wallet.address;
 
-  console.log("\n=== GreenWaveCoin Testnet Status ===\n");
+  console.log("\n=== FolkCompute Testnet Status ===\n");
   console.log("Network: Polygon Amoy Testnet");
   console.log("Wallet:", walletAddress);
-  console.log("\n--- GWC Token ---");
-  console.log("Address:", GWC_TOKEN);
+  console.log("\n--- LEGACY_GWC token ---");
+  console.log("Address:", LEGACY_GWC_TOKEN);
 
-  const gwc = new ethers.Contract(GWC_TOKEN, GWC_ABI, provider);
+  const legacyGwc = new ethers.Contract(LEGACY_GWC_TOKEN, LEGACY_GWC_ABI, provider);
   
   try {
-    const symbol = await gwc.symbol();
-    const decimals = await gwc.decimals();
-    const totalSupply = await gwc.totalSupply();
-    const walletBalance = await gwc.balanceOf(walletAddress);
-    const oldEscrowBalance = await gwc.balanceOf(OLD_ESCROW);
-    const newEscrowBalance = await gwc.balanceOf(NEW_ESCROW);
+    const symbol = await legacyGwc.symbol();
+    const decimals = await legacyGwc.decimals();
+    const totalSupply = await legacyGwc.totalSupply();
+    const walletBalance = await legacyGwc.balanceOf(walletAddress);
+    const oldEscrowBalance = await legacyGwc.balanceOf(OLD_ESCROW);
+    const newEscrowBalance = await legacyGwc.balanceOf(NEW_ESCROW);
 
     console.log("Symbol:", symbol);
     console.log("Total Supply:", ethers.formatEther(totalSupply), symbol);
@@ -75,7 +80,7 @@ async function main() {
     console.log("Owner matches wallet:", newOwner.toLowerCase() === walletAddress.toLowerCase() ? "✅ YES" : "❌ NO");
 
     console.log("\n--- Status Summary ---");
-    console.log("✅ GWC Token: Deployed and functional");
+    console.log("✅ LEGACY_GWC token: Deployed and functional");
     console.log(parseFloat(ethers.formatEther(newEscrowBalance)) > 0 ? "✅" : "❌", "New Escrow Funded:", ethers.formatEther(newEscrowBalance), symbol);
     console.log(newRoot !== ethers.ZeroHash ? "✅" : "❌", "Merkle Root Set:", newRoot === ethers.ZeroHash ? "Not set" : "Set");
     

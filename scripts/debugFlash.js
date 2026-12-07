@@ -2,10 +2,10 @@ const { ethers, upgrades } = require('hardhat');
 
 async function main() {
   const [deployer, user1, user2, treasury] = await ethers.getSigners();
-  const TokenFactory = await ethers.getContractFactory('GreenWaveCoin');
+  const TokenFactory = await ethers.getContractFactory('FolkCompute');
   const token = await upgrades.deployProxy(TokenFactory, [
-    'GreenWaveCoin',
-    'GWV',
+    'FolkCompute',
+    'FLKC',
     deployer.address,
     treasury.address
   ], { initializer: 'initialize', kind: 'uups' });

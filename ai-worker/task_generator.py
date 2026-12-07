@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-GreenWaveCoin AI Task Generator
+FolkCompute AI Task Generator
 =================================
 Generates Neural Architecture Search (NAS) tasks and seeds them into the
 backend coordinator. The evolution engine uses results from completed tasks
@@ -30,7 +30,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
 )
-log = logging.getLogger("gwc-generator")
+log = logging.getLogger("flkc-generator")
 
 
 # ---------------------------------------------------------------------------
@@ -269,7 +269,7 @@ def evolve_loop(client: GeneratorClient, gen_size: int, gen_interval: int):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="GreenWaveCoin AI Task Generator")
+    parser = argparse.ArgumentParser(description="FolkCompute AI Task Generator")
     parser.add_argument(
         "--backend",
         default=os.environ.get("BACKEND_BASE_URL", "http://localhost:3000"),

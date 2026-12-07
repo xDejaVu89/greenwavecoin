@@ -1,4 +1,4 @@
-# 🚀 GreenWaveCoin Quick Command Reference
+# 🚀 FolkCompute Quick Command Reference
 
 ## 📦 Setup
 
@@ -60,10 +60,10 @@ npx hardhat run scripts/monitor-contracts.ts --network <network>
 # Start continuous monitoring with PM2
 pm2 start ecosystem.config.json
 pm2 list
-pm2 logs greenwavecoin-monitor-mainnet
+pm2 logs folkcompute-monitor-mainnet
 
 # Stop monitoring
-pm2 stop greenwavecoin-monitor-mainnet
+pm2 stop folkcompute-monitor-mainnet
 
 # Auto-start on boot
 pm2 startup
@@ -111,7 +111,7 @@ npx hardhat console --network mainnet
 | `monitoring/` | Health metrics |
 | `rehearsals/` | Upgrade test results |
 
-## 🌐 Deployed Contracts (Sepolia Testnet)
+## LEGACY_GWC Sepolia records (not FolkCompute)
 
 | Contract | Address |
 |----------|---------|
@@ -154,7 +154,7 @@ TIMELOCK_ADDRESS=0x...  # Auto-populated after deploy
 
 # Check if paused
 npx hardhat console --network mainnet
-# Then: (await ethers.getContractAt("GreenWaveCoin", "0xTokenAddress")).paused()
+# Then: (await ethers.getContractAt("FolkCompute", "0xTokenAddress")).paused()
 
 # Emergency withdrawal (when paused)
 # Users can call emergencyWithdraw() on staking contract

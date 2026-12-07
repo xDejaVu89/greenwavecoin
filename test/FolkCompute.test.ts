@@ -1,23 +1,23 @@
 import { expect } from "chai";
 import { ethers, upgrades } from "hardhat";
-import { GreenWaveCoin } from "../typechain-types";
+import { FolkCompute } from "../typechain-types";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
-describe("GreenWaveCoin", function () {
-  let token: GreenWaveCoin;
+describe("FolkCompute", function () {
+  let token: FolkCompute;
   let deployer: HardhatEthersSigner;
   let user1: HardhatEthersSigner;
   let user2: HardhatEthersSigner;
-  const TOTAL_SUPPLY = ethers.parseUnits("1000000", 18);
+  const TOTAL_SUPPLY = ethers.parseUnits("21000000", 18);
 
   beforeEach(async function () {
     const signers = await ethers.getSigners();
     [deployer, user1, user2] = signers;
     const treasury = signers[3].address; // use a separate account as treasury to avoid conflicts
-    const Factory = await ethers.getContractFactory("GreenWaveCoin");
+    const Factory = await ethers.getContractFactory("FolkCompute");
     token = (await upgrades.deployProxy(Factory, [
-      "GreenWaveCoin",
-      "GWV",
+      "FolkCompute",
+      "FLKC",
       deployer.address,
       treasury
     ], { initializer: 'initialize', kind: 'uups' })) as any;
@@ -33,8 +33,8 @@ describe("GreenWaveCoin", function () {
     });
 
     it("sets correct token metadata", async function () {
-      expect(await token.name()).to.equal("GreenWaveCoin");
-      expect(await token.symbol()).to.equal("GWV");
+      expect(await token.name()).to.equal("FolkCompute");
+      expect(await token.symbol()).to.equal("FLKC");
       expect(await token.decimals()).to.equal(18);
     });
   });
@@ -52,7 +52,7 @@ describe("GreenWaveCoin", function () {
         .withArgs(deployer.address, user1.address, amount); // Full amount in event
       
       // Check balances reflect fee deduction
-      const expectedNet = amount * 99n / 100n; // 1% fee deducted
+      const expectedNet = amount * 9970n / 10000n; // 0.3% default fee
       expect(await token.balanceOf(user1.address)).to.equal(expectedNet);
       expect(await token.balanceOf(deployer.address))
         .to.equal(deployerInitial - amount);
@@ -65,13 +65,13 @@ describe("GreenWaveCoin", function () {
       
       // Verify final balances
       expect(await token.balanceOf(user2.address))
-        .to.equal(transferAmount * 99n / 100n); // Recipient gets 99%
+        .to.equal(transferAmount * 9970n / 10000n); // Recipient keeps 99.7%
       expect(await token.balanceOf(user1.address))
         .to.equal(expectedNet - transferAmount); // Sender's balance reduced by full amount
     });
 
     it("emits Transfer events", async function () {
-      const net = amount * 99n / 100n; // 1% fee
+      const net = amount * 9970n / 10000n; // 0.3% default fee
 
       await expect(token.transfer(user1.address, amount))
         .to.emit(token, "Transfer")
@@ -106,7 +106,7 @@ describe("GreenWaveCoin", function () {
 
       // Check final balances and allowance
       expect(await token.balanceOf(user2.address))
-        .to.equal(approveAmount * 99n / 100n); // 1% fee deducted
+        .to.equal(approveAmount * 9970n / 10000n); // 0.3% default fee deducted
       expect(await token.balanceOf(user1.address))
         .to.equal(user1Balance - approveAmount); // Full amount deducted
       expect(await token.allowance(user1.address, user2.address))

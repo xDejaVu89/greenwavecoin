@@ -1,6 +1,6 @@
-# GreenWaveCoin Backend Coordinator
+# FolkCompute Backend Coordinator
 
-Backend service for managing GreenWaveCoin compute rewards, task distribution, and Merkle proof generation.
+Backend service for managing FolkCompute compute rewards, task distribution, and Merkle proof generation.
 
 ## Features
 

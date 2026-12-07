@@ -93,7 +93,7 @@ ipcMain.handle('check-fah-installed', async () => {
 ipcMain.handle('start-compute-worker', async (_event, config?: FAHConfig) => {
   try {
     const defaultConfig: FAHConfig = {
-      userName: 'GreenWaveCoinUser',
+      userName: 'FolkComputeUser',
       teamNumber: 0,
       power: 'medium',
       gpuEnabled: true,

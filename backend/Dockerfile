@@ -1,4 +1,4 @@
-# GreenWaveCoin Backend Coordinator — Production Dockerfile
+# FolkCompute Backend Coordinator — Production Dockerfile
 # =============================================================
 # Multi-stage build: compile TypeScript, then run lean production image.
 

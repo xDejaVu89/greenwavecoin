@@ -1,11 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
-# GreenWaveCoin Worker — PyInstaller build spec
-# Build with: pyinstaller gwc_worker.spec
+# FolkCompute Worker — PyInstaller build spec
+# Build with: pyinstaller flkc_worker.spec
 
 block_cipher = None
 
 a = Analysis(
-    ['gwc_worker_gui.py'],
+    ['flkc_worker_gui.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -51,7 +51,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='GreenWaveCoin-Worker',
+    name='FolkCompute-Worker',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -64,6 +64,6 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon='gwc_icon.ico',    # optional icon — ignored if file missing
+    icon='flkc_icon.ico',    # optional icon — ignored if file missing
     version='version_info.txt',  # optional version info — ignored if missing
 )

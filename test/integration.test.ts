@@ -2,12 +2,12 @@ import { expect } from "chai";
 import { ethers, upgrades } from "hardhat";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { Contract } from "ethers";
-import type { GreenWaveCoin, GreenWaveStaking, GreenWaveTimelock } from "../typechain-types/contracts";
+import type { FolkCompute, FolkComputeStaking, FolkComputeTimelock } from "../typechain-types/contracts";
 
 describe("Integration Tests", function () {
-    let token: GreenWaveCoin;
-    let staking: GreenWaveStaking;
-    let timelock: GreenWaveTimelock;
+    let token: FolkCompute;
+    let staking: FolkComputeStaking;
+    let timelock: FolkComputeTimelock;
     let deployer: HardhatEthersSigner;
     let user1: HardhatEthersSigner;
     let user2: HardhatEthersSigner;
@@ -21,30 +21,30 @@ describe("Integration Tests", function () {
         [deployer, user1, user2, treasury] = signers;
 
         // Deploy token first
-        const TokenFactory = await ethers.getContractFactory("GreenWaveCoin");
+        const TokenFactory = await ethers.getContractFactory("FolkCompute");
         token = (await upgrades.deployProxy(TokenFactory, [
-            "GreenWaveCoin",
-            "GWV",
+            "FolkCompute",
+            "FLKC",
             deployer.address,
             treasury.address
-        ], { initializer: 'initialize', kind: 'uups' })) as unknown as GreenWaveCoin;
+        ], { initializer: 'initialize', kind: 'uups' })) as unknown as FolkCompute;
 
         // Deploy staking contract
-        const StakingFactory = await ethers.getContractFactory("GreenWaveStaking");
+        const StakingFactory = await ethers.getContractFactory("FolkComputeStaking");
         staking = (await upgrades.deployProxy(StakingFactory, [
             token.target,
             500, // 5% APR
             STAKING_PERIOD
-        ], { initializer: 'initialize', kind: 'uups' })) as unknown as GreenWaveStaking;
+        ], { initializer: 'initialize', kind: 'uups' })) as unknown as FolkComputeStaking;
 
         // Deploy timelock
-        const TimelockFactory = await ethers.getContractFactory("GreenWaveTimelock");
+        const TimelockFactory = await ethers.getContractFactory("FolkComputeTimelock");
         timelock = (await upgrades.deployProxy(TimelockFactory, [
             TIMELOCK_DELAY,
             [deployer.address], // proposers
             [deployer.address], // executors
             deployer.address // admin
-        ], { initializer: 'initialize', kind: 'uups' })) as unknown as GreenWaveTimelock;
+        ], { initializer: 'initialize', kind: 'uups' })) as unknown as FolkComputeTimelock;
     });
 
     describe("Token-Staking Integration", function () {
@@ -57,7 +57,7 @@ describe("Integration Tests", function () {
 
         it("correctly distributes fees to staking contract", async function () {
             const amount = ethers.parseUnits("100", 18);
-            const fee = amount * 100n / 10000n; // 1% fee
+            const fee = amount * 30n / 10000n; // 0.3% default fee
             const stakingPortion = fee * 3000n / 10000n; // 30% of fee to staking
 
             const beforeStaking = await token.balanceOf(staking.target);
@@ -77,8 +77,10 @@ describe("Integration Tests", function () {
             await token.connect(user1).approve(staking.target, amount);
             await staking.connect(user1).stake(amount);
 
-            // 100 tokens staked, 3% fee to staking = 103 tokens total
-            const expectedBalance = amount * 2n + (amount * 30n / 1000n);  // Initial funding + stake + 3% fee
+            // Stake and reward-pool transfers are fee-exempt. The setup transfer of 1,000
+            // tokens already paid the 0.3% fee, of which 30% landed in the staking contract.
+            const setupFeeToStaking = ethers.parseUnits("1000", 18) * 30n / 10000n * 3000n / 10000n;
+            const expectedBalance = amount * 2n + setupFeeToStaking;
             expect(await token.balanceOf(staking.target)).to.equal(expectedBalance);
             expect(await staking.totalStaked()).to.equal(amount);  // Staked amount is original amount
 

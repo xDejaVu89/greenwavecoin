@@ -13,13 +13,13 @@ import { Initializable } from "@openzeppelin/contracts-upgradeable/proxy/utils/I
 import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /**
- * @title GreenWaveCoin (reconstructed)
+ * @title FolkCompute (reconstructed)
  * @notice Minimal reconstructed token to restore compilation and provide stubs used in tests.
  * NOTE: This is an automated conservative reconstruction from corrupted sources. Behavioural
  * details (fees, staking distribution) may be simplified compared to the original. Use this
  * to run tests and iterate; replace with the authoritative source when available.
  */
-contract GreenWaveCoin is
+contract FolkCompute is
     Initializable,
     ERC20Upgradeable,
     ERC20BurnableUpgradeable,
@@ -127,7 +127,7 @@ contract GreenWaveCoin is
 
     // --- Initializer ---
     /**
-     * @notice Initialize the GreenWaveCoin token contract
+     * @notice Initialize the FolkCompute token contract
      * @dev Sets up all inherited contracts and mints initial supply
      * @param name_ The name of the token
      * @param symbol_ The symbol of the token
@@ -141,7 +141,7 @@ contract GreenWaveCoin is
         address treasury_
     ) public initializer {
         _initBase(name_, symbol_, owner_, treasury_);
-        // Default initial supply: 21,000,000 tokens (21M GWC)
+        // Default initial supply: 21,000,000 tokens (21M FLKC)
         _mint(owner_, 21_000_000 * 10 ** decimals());
     }
 

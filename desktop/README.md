@@ -1,13 +1,13 @@
-# GreenWaveCoin Desktop
+# FolkCompute Desktop
 
-Desktop application for GreenWaveCoin featuring wallet management, DEX trading, and compute rewards.
+Desktop application for FolkCompute featuring wallet management, DEX trading, and compute rewards.
 
 ## Features
 
 - **Wallet Management**: 
   - Connect via MetaMask (browser extension required)
   - View native token balance (ETH/MATIC)
-  - View GWC token balance
+  - View FLKC token balance
   - Switch between Polygon and Ethereum networks
   - Copy address, disconnect wallet
 - **DEX Trading**: 
@@ -18,7 +18,7 @@ Desktop application for GreenWaveCoin featuring wallet management, DEX trading, 
   - 1% slippage tolerance, gas estimation
 - **Compute Rewards**: 
   - Run background compute tasks
-  - Earn GWC rewards
+  - Earn FLKC rewards
   - View pending rewards from backend
   - Claim rewards on-chain (requires contract deployment)
 - **Multi-Network**: Support for Polygon and Ethereum networks
@@ -93,7 +93,7 @@ desktop/
 - **Preload Script**: Secure IPC bridge using `contextBridge`
 - **Renderer Process**: React UI with routing (Dashboard, Wallet, Trade, Compute)
   - **Wallet Store** (Zustand): MetaMask connection, balance fetching, network switching
-  - **Contract Utils**: ethers.js helpers for GWC token and RewardEscrow interactions
+  - **Contract Utils**: ethers.js helpers for FLKC token and RewardEscrow interactions
 - **Compute Worker**: Rust binary polling backend for tasks, submitting signed results
 
 ## Security
@@ -116,10 +116,10 @@ desktop/
 - [x] IPC handlers for worker start/stop/status
 - [x] MetaMask wallet connection and balance display
 - [x] Network switching (Polygon/Ethereum)
-- [x] GWC token balance fetching
+- [x] FLKC token balance fetching
 - [x] Dashboard shows pending rewards from backend
 - [x] DEX integration with 0x Protocol (swap, quotes, approvals)
-- [ ] Add GWC token to DEX token list (needs deployment)
+- [ ] Add FLKC token to DEX token list (needs deployment)
 - [ ] Complete reward claim transaction flow (needs contract addresses)
 - [ ] Stream worker logs to Compute page UI
 - [ ] Add WebSocket live updates for compute status

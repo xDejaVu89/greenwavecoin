@@ -1,5 +1,5 @@
 /**
- * GreenWaveCoin — Input Validation Middleware
+ * FolkCompute — Input Validation Middleware
  * =============================================
  * Validates and sanitizes incoming request bodies to prevent
  * malformed data from reaching the database or business logic.

@@ -1,7 +1,7 @@
 {
   "apps": [
     {
-      "name": "greenwavecoin-monitor-mainnet",
+      "name": "folkcompute-monitor-mainnet",
       "script": "npx",
       "args": "hardhat run scripts/monitor-contracts.ts --network mainnet",
       "cwd": "./",
@@ -19,7 +19,7 @@
       "merge_logs": true
     },
     {
-      "name": "greenwavecoin-noop-testnet",
+      "name": "folkcompute-noop-testnet",
       "script": "npx",
       "args": "hardhat run scripts/soak/governance-noop.ts --network sepolia",
       "cwd": "./",
@@ -35,7 +35,7 @@
       "merge_logs": true
     },
     {
-      "name": "greenwavecoin-daily-metrics-testnet",
+      "name": "folkcompute-daily-metrics-testnet",
       "script": "npx",
       "args": "hardhat run scripts/monitor-contracts.ts --network sepolia",
       "cwd": "./",
@@ -51,7 +51,7 @@
       "merge_logs": true
     },
     {
-      "name": "greenwavecoin-daily-digest-testnet",
+      "name": "folkcompute-daily-digest-testnet",
       "script": "npx",
       "args": "hardhat run scripts/soak/daily-digest.ts --network sepolia",
       "cwd": "./",
@@ -67,7 +67,7 @@
       "merge_logs": true
     },
     {
-      "name": "greenwavecoin-monitor-testnet",
+      "name": "folkcompute-monitor-testnet",
       "script": "npx",
       "args": "hardhat run scripts/monitor-contracts.ts --network sepolia",
       "cwd": "./",

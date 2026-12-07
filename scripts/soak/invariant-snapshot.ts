@@ -34,8 +34,8 @@ async function main() {
   const stakingAddr = deployment.contracts.staking.proxy;
   const timelockAddr = deployment.contracts.timelock;
 
-  const token = await ethers.getContractAt('GreenWaveCoin', tokenAddr);
-  const staking = await ethers.getContractAt('GreenWaveStaking', stakingAddr);
+  const token = await ethers.getContractAt('FolkCompute', tokenAddr);
+  const staking = await ethers.getContractAt('FolkComputeStaking', stakingAddr);
 
   // Collect data
   const [totalSupply, treasury, transactionFee, burnShare, stakingShare, paused, flashEnabled, maxTransfersPerBlock, maxTransferAmount, stakingContractSet] = await Promise.all([

@@ -81,7 +81,7 @@ npx hardhat run scripts/deploy.js --network mumbai
 
 **Save the output!** You'll see addresses like:
 ```
-GreenWaveCoin deployed to: 0xABC...
+FolkCompute deployed to: 0xABC...
 SimpleStaking deployed to: 0xDEF...
 RewardEscrowV2 deployed to: 0x123...
 ```
@@ -106,11 +106,11 @@ Edit `desktop\src\renderer\utils\contracts.ts`:
 ```typescript
 export const CONTRACTS = {
   80001: {
-    GWC_TOKEN: '0xYourMumbaiTokenAddress',
+    FLKC_TOKEN: '0xYourMumbaiTokenAddress',
     REWARD_ESCROW: '0xYourMumbaiEscrowAddress',
   },
   137: {
-    GWC_TOKEN: '0x0000000000000000000000000000000000000000',
+    FLKC_TOKEN: '0x0000000000000000000000000000000000000000',
     REWARD_ESCROW: '0x0000000000000000000000000000000000000000',
   },
 };
@@ -134,7 +134,7 @@ RPC_URL=https://rpc-mumbai.maticvigil.com
 ```
 1. MetaMask → Import Tokens
 2. Paste Mumbai token address
-3. Should show: GreenWaveCoin (GWC), decimals 18
+3. Should show: FolkCompute (FLKC), decimals 18
 4. See your initial supply or founder allocation
 ```
 
@@ -146,7 +146,7 @@ npm run dev
 
 1. Connect wallet (should show Mumbai network)
 2. Navigate to Dashboard
-3. Click Refresh → Should show GWC balance
+3. Click Refresh → Should show FLKC balance
 4. Try sending tokens to another test address
 5. Check balance updates
 
@@ -173,8 +173,8 @@ Invoke-RestMethod -Uri "http://127.0.0.1:3000/api/results"
 # In Hardhat console (cd ..\contracts)
 npx hardhat console --network mumbai
 
-# Transfer GWC to escrow
-const Token = await ethers.getContractAt("GreenWaveCoin", "0xYourTokenAddress");
+# Transfer FLKC to escrow
+const Token = await ethers.getContractAt("FolkCompute", "0xYourTokenAddress");
 await Token.transfer("0xEscrowAddress", ethers.utils.parseEther("10000"));
 
 # TODO: Backend generates Merkle root and publishes it

@@ -44,7 +44,7 @@ async function main() {
 
   console.log("Timelock:", timelockAddress);
 
-  const timelock = await ethers.getContractAt("GreenWaveTimelock", timelockAddress);
+  const timelock = await ethers.getContractAt("FolkComputeTimelock", timelockAddress);
 
   // Check Gnosis Safe has required roles
   const PROPOSER_ROLE = await timelock.PROPOSER_ROLE();
@@ -102,7 +102,7 @@ async function main() {
   console.log("=".repeat(60));
   console.log("✅ ADMIN ROLE RENOUNCED SUCCESSFULLY");
   console.log("=".repeat(60));
-  console.log("\n🎉 GreenWaveCoin is now fully decentralized!");
+  console.log("\n🎉 FolkCompute is now fully decentralized!");
   console.log("   Timelock admin: Gnosis Safe ONLY");
   console.log("   Safe address:", safeAddress);
   console.log("   Required signatures: 3 of 5\n");

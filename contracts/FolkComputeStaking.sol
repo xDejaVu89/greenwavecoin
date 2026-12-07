@@ -10,14 +10,14 @@ import { PausableUpgradeable } from "@openzeppelin/contracts-upgradeable/securit
 import { UUPSUpgradeable } from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 
 /**
- * @title GreenWaveStaking
- * @dev Staking contract for GreenWaveCoin with:
+ * @title FolkComputeStaking
+ * @dev Staking contract for FolkCompute with:
  * - Flexible APR controlled by governance
  * - Emergency withdrawal capability
  * - Configurable reward distribution
  * - Protection against reentrancy
  */
-contract GreenWaveStaking is 
+contract FolkComputeStaking is 
     Initializable,
     OwnableUpgradeable,
     PausableUpgradeable,
@@ -34,7 +34,7 @@ contract GreenWaveStaking is
     error NoRewardsToClaim();
     error InsufficientRewardPool();
 
-    /// @notice The GreenWaveCoin token contract
+    /// @notice The FolkCompute token contract
     IERC20Upgradeable public token;
 
     /// @notice Annual percentage rate for rewards (in basis points, 1% = 100)
@@ -74,7 +74,7 @@ contract GreenWaveStaking is
 
     /**
      * @dev Initialize the staking contract
-     * @param _token The GreenWaveCoin token address
+     * @param _token The FolkCompute token address
      * @param _rewardRate Initial APR in basis points
      * @param _minimumStakingPeriod Minimum staking duration
      */

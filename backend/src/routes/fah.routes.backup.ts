@@ -44,7 +44,7 @@ router.post('/verify-workunit', async (req: Request, res: Response) => {
     const response = await axios.get(fahApiUrl, {
       timeout: 10000,
       headers: {
-        'User-Agent': 'GreenWaveCoin/1.0'
+        'User-Agent': 'FolkCompute/1.0'
       }
     });
 
@@ -81,7 +81,7 @@ router.post('/verify-workunit', async (req: Request, res: Response) => {
       updatedAt: new Date()
     });
 
-    console.log(`Verified FAH user ${username}: ${totalCredits} total credits, ${claimableCredits} claimable = ${rewardAmount} GWC`);
+    console.log(`Verified FAH user ${username}: ${totalCredits} total credits, ${claimableCredits} claimable = ${rewardAmount} FLKC`);
     
     return res.json({
       success: true,
@@ -125,7 +125,7 @@ router.get('/stats/:username', async (req: Request, res: Response) => {
     const response = await axios.get(fahApiUrl, {
       timeout: 10000,
       headers: {
-        'User-Agent': 'GreenWaveCoin/1.0'
+        'User-Agent': 'FolkCompute/1.0'
       }
     });
 
@@ -144,7 +144,7 @@ router.get('/stats/:username', async (req: Request, res: Response) => {
       totalCredits: userData.score || 0,
       workUnits: userData.wus || 0,
       teams: userData.teams || [],
-      potentialReward: ((userData.score || 0) / 1000).toFixed(4) + ' GWC'
+      potentialReward: ((userData.score || 0) / 1000).toFixed(4) + ' FLKC'
     });
 
   } catch (error: any) {
@@ -186,7 +186,7 @@ router.get('/claims/:walletAddress', async (req: Request, res: Response) => {
         totalCredits: claim.totalCredits,
         lastClaimedCredits: claim.lastClaimedCredits,
         claimableCredits,
-        claimableReward: `${claimableReward} GWC`,
+        claimableReward: `${claimableReward} FLKC`,
         verified: claim.verified,
         lastUpdated: claim.updatedAt.toISOString()
       };
@@ -197,7 +197,7 @@ router.get('/claims/:walletAddress', async (req: Request, res: Response) => {
       walletAddress,
       totalPendingReward: claimsWithDetails.reduce((sum, claim) => 
         sum + parseFloat(claim.claimableReward), 0
-      ).toFixed(4) + ' GWC',
+      ).toFixed(4) + ' FLKC',
       claims: claimsWithDetails
     });
 

@@ -1,3 +1,8 @@
+/**
+ * LEGACY_GWC: targets the retired GreenWaveCoin deployment.
+ * Addresses here are not FolkCompute (FLKC) contracts.
+ * Do not run this against mainnet or testnet as part of a FolkCompute launch.
+ */
 import { ethers } from "ethers";
 import * as dotenv from "dotenv";
 

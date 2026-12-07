@@ -319,22 +319,22 @@ When updating dependencies, especially OpenZeppelin contracts:
 
 ---
 
-## GreenWaveCoin License
+## FolkCompute License
 
-The GreenWaveCoin smart contracts and associated code (excluding third-party dependencies) are licensed under the MIT License. See the LICENSE file in the root of this repository for details.
+The FolkCompute smart contracts and associated code (excluding third-party dependencies) are licensed under the MIT License. See the LICENSE file in the root of this repository for details.
 
-**Copyright (c) 2024 GreenWaveCoin Project**
+**Copyright (c) 2024 FolkCompute Project**
 
 ---
 
 ## Questions or Concerns
 
 If you have questions about licensing or attribution:
-- Email: legal@greenwavecoin.io
-- GitHub: https://github.com/yourorg/greenwavecoin/issues
+- Email: legal@folkcompute.io
+- GitHub: https://___LEGACY_FLKC_GITHUB_YOURORG___/issues
 
 For security concerns about dependencies:
-- Email: security@greenwavecoin.io
+- Email: security@folkcompute.io
 
 ---
 

@@ -1,9 +1,14 @@
+/**
+ * LEGACY_GWC: targets the retired GreenWaveCoin deployment.
+ * Addresses here are not FolkCompute (FLKC) contracts.
+ * Do not run this against mainnet or testnet as part of a FolkCompute launch.
+ */
 import { ethers, upgrades } from "hardhat";
 
 // Already deployed
-const GWC_TOKEN_ADDRESS = "0x7709cD433dCCf28467d2c9084f4d4db89f3E87B2";
-const GWC_STAKING_ADDRESS = "0x6a5e4DE78a5Be75c308fCb5833ECC35412511D86";
-const GWC_TIMELOCK_ADDRESS = "0xC3F5B6f9E9b531146D23F702AbE930318159Ed02";
+const LEGACY_GWC_TOKEN_ADDRESS = "0x7709cD433dCCf28467d2c9084f4d4db89f3E87B2";
+const LEGACY_GWC_STAKING_ADDRESS = "0x6a5e4DE78a5Be75c308fCb5833ECC35412511D86";
+const LEGACY_GWC_TIMELOCK_ADDRESS = "0xC3F5B6f9E9b531146D23F702AbE930318159Ed02";
 
 async function sleep(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -27,16 +32,16 @@ async function sendTxWithRetry(txFn: () => Promise<any>, label: string, maxRetri
 
 async function main() {
   const [deployer] = await ethers.getSigners();
-  console.log("🚀 Resuming GreenWaveCoin Deployment (Steps 4-5)...\n");
+  console.log("🚀 Resuming FolkCompute Deployment (Steps 4-5)...\n");
   console.log("Deploying with account:", deployer.address);
   console.log("Account balance:", ethers.formatEther(await ethers.provider.getBalance(deployer.address)), "MATIC\n");
-  console.log("✅ Using existing GWC Token:   ", GWC_TOKEN_ADDRESS);
-  console.log("✅ Using existing GWC Staking: ", GWC_STAKING_ADDRESS);
-  console.log("✅ Using existing GWC Timelock:", GWC_TIMELOCK_ADDRESS, "\n");
+  console.log("✅ Using existing LEGACY_GWC Token:   ", LEGACY_GWC_TOKEN_ADDRESS);
+  console.log("✅ Using existing LEGACY_GWC Staking: ", LEGACY_GWC_STAKING_ADDRESS);
+  console.log("✅ Using existing LEGACY_GWC Timelock:", LEGACY_GWC_TIMELOCK_ADDRESS, "\n");
 
   // Step 4: Configure Token
-  console.log("📝 Step 4: Configuring GreenWaveCoin...");
-  const token = await ethers.getContractAt("GreenWaveCoin", GWC_TOKEN_ADDRESS);
+  console.log("📝 Step 4: Configuring FolkCompute...");
+  const token = await ethers.getContractAt("FolkCompute", LEGACY_GWC_TOKEN_ADDRESS);
 
   // Check if staking contract is already set
   let currentStaking: string;
@@ -47,8 +52,8 @@ async function main() {
     currentStaking = ethers.ZeroAddress;
   }
 
-  if (currentStaking.toLowerCase() !== GWC_STAKING_ADDRESS.toLowerCase()) {
-    await sendTxWithRetry(() => token.setStakingContract(GWC_STAKING_ADDRESS), "setStakingContract");
+  if (currentStaking.toLowerCase() !== LEGACY_GWC_STAKING_ADDRESS.toLowerCase()) {
+    await sendTxWithRetry(() => token.setStakingContract(LEGACY_GWC_STAKING_ADDRESS), "setStakingContract");
     console.log("   ✅ Staking contract set");
   } else {
     console.log("   ✅ Staking contract already set (skipping)");
@@ -63,16 +68,16 @@ async function main() {
   // Step 5: Fund Staking Reward Pool
   console.log("📝 Step 5: Funding staking reward pool...");
   const REWARD_POOL_AMOUNT = ethers.parseEther("2100000"); // 10% of supply
-  await sendTxWithRetry(() => token.transfer(GWC_STAKING_ADDRESS, REWARD_POOL_AMOUNT), "fundRewardPool");
-  console.log("   ✅ Funded staking pool with 2,100,000 GWC\n");
+  await sendTxWithRetry(() => token.transfer(LEGACY_GWC_STAKING_ADDRESS, REWARD_POOL_AMOUNT), "fundRewardPool");
+  console.log("   ✅ Funded staking pool with 2,100,000 LEGACY_GWC\n");
 
   // Final Summary
   console.log("\n🎉 ============================================");
   console.log("   DEPLOYMENT COMPLETE - POLYGON MAINNET");
   console.log("============================================");
-  console.log("GWC Token:        ", GWC_TOKEN_ADDRESS);
-  console.log("GWC Staking:      ", GWC_STAKING_ADDRESS);
-  console.log("GWC Timelock:     ", GWC_TIMELOCK_ADDRESS);
+  console.log("LEGACY_GWC token:        ", LEGACY_GWC_TOKEN_ADDRESS);
+  console.log("LEGACY_GWC staking:      ", LEGACY_GWC_STAKING_ADDRESS);
+  console.log("LEGACY_GWC timelock:     ", LEGACY_GWC_TIMELOCK_ADDRESS);
   console.log("============================================\n");
 
   // Save addresses
@@ -80,9 +85,9 @@ async function main() {
   const addresses = {
     network: "polygon",
     chainId: 137,
-    token: GWC_TOKEN_ADDRESS,
-    staking: GWC_STAKING_ADDRESS,
-    timelock: GWC_TIMELOCK_ADDRESS,
+    token: LEGACY_GWC_TOKEN_ADDRESS,
+    staking: LEGACY_GWC_STAKING_ADDRESS,
+    timelock: LEGACY_GWC_TIMELOCK_ADDRESS,
     deployer: deployer.address,
     deployedAt: new Date().toISOString(),
   };

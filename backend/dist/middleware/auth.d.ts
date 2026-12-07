@@ -1,25 +1,25 @@
 /**
- * GreenWaveCoin — API Key Authentication Middleware
+ * FolkCompute — API Key Authentication Middleware
  * ===================================================
- * Protects admin and task-creation endpoints with a shared API key.
+ * Protects admin and worker endpoints with shared API keys.
  *
- * Usage:
- *   - Set ADMIN_API_KEY in .env for admin routes
- *   - Set WORKER_API_KEY in .env for worker routes (task fetch / result submit)
- *   - Public routes (leaderboard, stats, best-configs) require no key
+ * Fail closed: if ADMIN_API_KEY or WORKER_API_KEY is unset or blank,
+ * the routes that require that key reject every request.
  *
- * Clients pass the key in the Authorization header:
+ * Clients pass the key in either header:
  *   Authorization: Bearer <key>
+ *   X-API-Key: <key>
  */
 import { Request, Response, NextFunction } from 'express';
+export declare function logAuthStartupWarnings(): void;
 /**
  * Middleware: require a valid ADMIN_API_KEY.
- * Used for task creation (seeding), result listing, and verify endpoints.
+ * Used for task creation, result listing, and reward admin endpoints.
  */
-export declare function requireAdminKey(req: Request, res: Response, next: NextFunction): void | Response<any, Record<string, any>>;
+export declare function requireAdminKey(req: Request, res: Response, next: NextFunction): Response<any, Record<string, any>> | undefined;
 /**
  * Middleware: require a valid WORKER_API_KEY.
  * Used for task fetch and result submission endpoints.
  */
-export declare function requireWorkerKey(req: Request, res: Response, next: NextFunction): void | Response<any, Record<string, any>>;
+export declare function requireWorkerKey(req: Request, res: Response, next: NextFunction): Response<any, Record<string, any>> | undefined;
 //# sourceMappingURL=auth.d.ts.map

@@ -1,45 +1,65 @@
 "use strict";
 /**
- * GreenWaveCoin — API Key Authentication Middleware
+ * FolkCompute — API Key Authentication Middleware
  * ===================================================
- * Protects admin and task-creation endpoints with a shared API key.
+ * Protects admin and worker endpoints with shared API keys.
  *
- * Usage:
- *   - Set ADMIN_API_KEY in .env for admin routes
- *   - Set WORKER_API_KEY in .env for worker routes (task fetch / result submit)
- *   - Public routes (leaderboard, stats, best-configs) require no key
+ * Fail closed: if ADMIN_API_KEY or WORKER_API_KEY is unset or blank,
+ * the routes that require that key reject every request.
  *
- * Clients pass the key in the Authorization header:
+ * Clients pass the key in either header:
  *   Authorization: Bearer <key>
+ *   X-API-Key: <key>
  */
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.logAuthStartupWarnings = logAuthStartupWarnings;
 exports.requireAdminKey = requireAdminKey;
 exports.requireWorkerKey = requireWorkerKey;
+function configuredKey(name) {
+    const value = process.env[name];
+    if (!value || !value.trim()) {
+        return null;
+    }
+    return value.trim();
+}
+function logAuthStartupWarnings() {
+    if (!configuredKey('ADMIN_API_KEY')) {
+        console.warn('[AUTH] ADMIN_API_KEY is unset — admin endpoints will reject every request');
+    }
+    if (!configuredKey('WORKER_API_KEY')) {
+        console.warn('[AUTH] WORKER_API_KEY is unset — worker endpoints will reject every request');
+    }
+}
 function extractBearer(req) {
-    // Accept both 'X-API-Key: <key>' (worker client) and 'Authorization: Bearer <key>'
     const xApiKey = req.headers['x-api-key'];
-    if (xApiKey && typeof xApiKey === 'string') {
+    if (typeof xApiKey === 'string' && xApiKey.trim()) {
         return xApiKey.trim();
     }
+    if (Array.isArray(xApiKey) && xApiKey[0]?.trim()) {
+        return xApiKey[0].trim();
+    }
     const header = req.headers['authorization'] || '';
-    if (header.startsWith('Bearer ')) {
-        return header.slice(7).trim();
+    if (typeof header === 'string' && header.startsWith('Bearer ')) {
+        const token = header.slice(7).trim();
+        return token || null;
     }
     return null;
 }
+function reject(res, message) {
+    return res.status(401).json({ error: message });
+}
 /**
  * Middleware: require a valid ADMIN_API_KEY.
- * Used for task creation (seeding), result listing, and verify endpoints.
+ * Used for task creation, result listing, and reward admin endpoints.
  */
 function requireAdminKey(req, res, next) {
-    const adminKey = process.env.ADMIN_API_KEY;
+    const adminKey = configuredKey('ADMIN_API_KEY');
     if (!adminKey) {
-        // If no key is configured, allow access (dev mode)
-        return next();
+        return reject(res, 'Unauthorized: ADMIN_API_KEY is not configured');
     }
     const provided = extractBearer(req);
     if (!provided || provided !== adminKey) {
-        return res.status(401).json({ error: 'Unauthorized: invalid or missing API key' });
+        return reject(res, 'Unauthorized: invalid or missing API key');
     }
     next();
 }
@@ -48,14 +68,13 @@ function requireAdminKey(req, res, next) {
  * Used for task fetch and result submission endpoints.
  */
 function requireWorkerKey(req, res, next) {
-    const workerKey = process.env.WORKER_API_KEY;
+    const workerKey = configuredKey('WORKER_API_KEY');
     if (!workerKey) {
-        // If no key is configured, allow access (dev mode)
-        return next();
+        return reject(res, 'Unauthorized: WORKER_API_KEY is not configured');
     }
     const provided = extractBearer(req);
     if (!provided || provided !== workerKey) {
-        return res.status(401).json({ error: 'Unauthorized: invalid or missing worker API key' });
+        return reject(res, 'Unauthorized: invalid or missing worker API key');
     }
     next();
 }

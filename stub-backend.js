@@ -35,12 +35,12 @@ const srv = http.createServer((req, res) => {
           username,
           totalCredits: 50000,
           workUnits: 1,
-          rewardAmount: '50.0 GWC',
+          rewardAmount: '50.0 FLKC',
           lastUpdated: new Date().toISOString()
         }));
       } catch (e) {
         res.statusCode = 400;
-        res.end(JSON.stringify({ success: false, username: 'unknown', totalCredits: 0, workUnits: 0, rewardAmount: '0 GWC', lastUpdated: new Date().toISOString(), error: 'Bad JSON' }));
+        res.end(JSON.stringify({ success: false, username: 'unknown', totalCredits: 0, workUnits: 0, rewardAmount: '0 FLKC', lastUpdated: new Date().toISOString(), error: 'Bad JSON' }));
       }
     });
   } else if (u.pathname.startsWith('/api/fah/claims/')) {
@@ -49,14 +49,14 @@ const srv = http.createServer((req, res) => {
     res.end(JSON.stringify({
       success: true,
       walletAddress: wallet,
-      totalPendingReward: '50.0 GWC',
+      totalPendingReward: '50.0 FLKC',
       claims: [
         {
           username: 'TestUser',
           totalCredits: 50000,
           lastClaimedCredits: 0,
           claimableCredits: 50000,
-          claimableReward: '50.0 GWC',
+          claimableReward: '50.0 FLKC',
           verified: true,
           lastUpdated: new Date().toISOString()
         }
@@ -64,7 +64,7 @@ const srv = http.createServer((req, res) => {
     }));
   } else if (u.pathname.startsWith('/api/fah/proof/')) {
     // MerkleProofResponse shape: /api/fah/proof/:wallet/:username
-    // Using index=0, 50 GWC, empty proof (single-leaf test mode matching your successful script claim)
+    // Using index=0, 50 FLKC, empty proof (single-leaf test mode matching your successful script claim)
     const parts = u.pathname.split('/');
     const walletAddress = parts[4] || '0x0';
     const fahUsername = decodeURIComponent(parts[5] || 'TestUser');

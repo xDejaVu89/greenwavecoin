@@ -5,7 +5,7 @@
 Complete compute-to-earn ecosystem with desktop application:
 
 ### ✅ Smart Contracts
-- GreenWaveCoin ERC20 token (upgradeable, 0.3% fee)
+- FolkCompute ERC20 token (upgradeable, 0.3% fee)
 - SimpleStaking (anti-cheat requirement)
 - RewardEscrow + RewardEscrowV2 (Merkle claims)
 - All tested with Hardhat
@@ -26,7 +26,7 @@ Complete compute-to-earn ecosystem with desktop application:
 
 ### ✅ Desktop App (Electron + React)
 - **Wallet**: MetaMask connection, balance display, network switching (Polygon/Ethereum)
-- **Dashboard**: GWC balance, pending rewards, claim button
+- **Dashboard**: FLKC balance, pending rewards, claim button
 - **Compute**: Start/stop worker (spawns Rust binary)
 - **Trade**: UI ready for DEX integration
 - Worker process management via IPC
@@ -56,19 +56,19 @@ npm run dev
    - Update addresses in `desktop/src/renderer/utils/contracts.ts`
 
 2. **Add Liquidity**
-   - QuickSwap: 50,000 GWC + $50 MATIC recommended
+   - QuickSwap: 50,000 FLKC + $50 MATIC recommended
    - Creates tradeable pair
 
 3. **Start Earning**
    - Desktop users run worker
    - Complete compute tasks
-   - Earn GWC rewards
+   - Earn FLKC rewards
    - Claim via Merkle proof
 
 ## Repository Structure
 
 ```
-greenwavecoin/
+folkcompute/
 ├── contracts/       # Solidity + Hardhat tests
 ├── backend/         # Express API + Merkle service
 ├── compute-worker/  # Rust task processor

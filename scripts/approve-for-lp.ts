@@ -25,9 +25,9 @@ async function main() {
   console.log("  Signer:", signer.address);
   console.log("  Token:", TOKEN_ADDRESS);
   console.log("  Router:", UNISWAP_V2_ROUTER);
-  console.log("  Amount:", ethers.formatUnits(AMOUNT, 18), "GWC");
+  console.log("  Amount:", ethers.formatUnits(AMOUNT, 18), "FLKC");
 
-  const token = await ethers.getContractAt("GreenWaveCoin", TOKEN_ADDRESS);
+  const token = await ethers.getContractAt("FolkCompute", TOKEN_ADDRESS);
   
   const tx = await token.approve(UNISWAP_V2_ROUTER, AMOUNT);
   console.log("\n⏳ Waiting for confirmation...");

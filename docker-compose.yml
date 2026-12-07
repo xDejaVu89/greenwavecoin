@@ -1,6 +1,6 @@
 version: '3.9'
 
-# GreenWaveCoin — Production Docker Compose
+# FolkCompute — Production Docker Compose
 # ==========================================
 # Runs the backend coordinator with persistent SQLite storage.
 # The AI workers run separately on contributor machines.
@@ -16,21 +16,21 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: gwc-coordinator
+    container_name: flkc-coordinator
     restart: unless-stopped
     ports:
       - "${PORT:-3000}:3000"
     environment:
       NODE_ENV: production
       PORT: 3000
-      DB_PATH: /app/data/gwc.db
+      DB_PATH: /app/data/flkc.db
       ADMIN_API_KEY: ${ADMIN_API_KEY}
       WORKER_API_KEY: ${WORKER_API_KEY}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
       RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-60000}
       RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-120}
     volumes:
-      - gwc_data:/app/data
+      - flkc_data:/app/data
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
       interval: 30s
@@ -39,5 +39,5 @@ services:
       start_period: 10s
 
 volumes:
-  gwc_data:
+  flkc_data:
     driver: local

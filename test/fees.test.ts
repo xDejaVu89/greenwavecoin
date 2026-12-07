@@ -14,10 +14,10 @@ describe("Fee handling", function () {
     const signers = await ethers.getSigners();
     [deployer, user1, user2, treasury, staking] = signers;
 
-    const Factory = await ethers.getContractFactory("GreenWaveCoin");
+    const Factory = await ethers.getContractFactory("FolkCompute");
     token = await upgrades.deployProxy(Factory, [
-      "GreenWaveCoin",
-      "GWV",
+      "FolkCompute",
+      "FLKC",
       deployer.address,
       treasury.address
     ], { initializer: 'initialize', kind: 'uups' });

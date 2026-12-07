@@ -1,5 +1,7 @@
 # Mainnet Deployment Checklist
 
+> FolkCompute is not deployed. Nothing in this checklist has been completed for FLKC. There is no multisig and no bug bounty. The Gnosis Safe guide this file used to link is archived at `legacy/gwc/docs/GNOSIS_SAFE_SETUP.md`.
+
 ## Pre-Deployment (Complete Before Mainnet)
 
 ### Environment & Infrastructure
@@ -177,8 +179,8 @@ npx hardhat run scripts/deploy-production.ts --network mainnet
   - [ ] Proxy → Implementation links correct
 
 - [ ] **Manual Verification Checks**
-  - [ ] Token name: "GreenWaveCoin"
-  - [ ] Token symbol: "GWC"
+  - [ ] Token name: "FolkCompute"
+  - [ ] Token symbol: "FLKC"
   - [ ] Total supply: 1,000,000 tokens
   - [ ] Owner: Timelock address
   - [ ] Staking contract set correctly
@@ -187,7 +189,7 @@ npx hardhat run scripts/deploy-production.ts --network mainnet
 
 - [ ] **Start Monitoring**
   ```powershell
-  pm2 start ecosystem.config.json --only greenwavecoin-monitor-mainnet
+  pm2 start ecosystem.config.json --only folkcompute-monitor-mainnet
   pm2 save
   ```
 
@@ -203,7 +205,7 @@ npx hardhat run scripts/deploy-production.ts --network mainnet
 
 1. **Grant Proposer Role**
    - Go to: https://app.safe.global/
-   - Select: GreenWaveCoin Governance Safe
+   - Select: FolkCompute Governance Safe
    - New Transaction → Contract Interaction
    - Contract: `[TIMELOCK_ADDRESS]`
    - Function: `grantRole`

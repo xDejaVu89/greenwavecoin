@@ -2,7 +2,7 @@
 
 ## Overview
 
-GreenWaveCoin includes automated monitoring to track contract health, detect anomalies, and alert the team to potential issues.
+FolkCompute includes automated monitoring to track contract health, detect anomalies, and alert the team to potential issues.
 
 ## Quick Start
 
@@ -31,8 +31,8 @@ npm install -g pm2
 pm2 start ecosystem.config.json
 
 # Or start individually
-pm2 start ecosystem.config.json --only greenwavecoin-monitor-mainnet
-pm2 start ecosystem.config.json --only greenwavecoin-monitor-testnet
+pm2 start ecosystem.config.json --only folkcompute-monitor-mainnet
+pm2 start ecosystem.config.json --only folkcompute-monitor-testnet
 ```
 
 #### Monitor Status
@@ -42,10 +42,10 @@ pm2 start ecosystem.config.json --only greenwavecoin-monitor-testnet
 pm2 list
 
 # View logs
-pm2 logs greenwavecoin-monitor-mainnet
+pm2 logs folkcompute-monitor-mainnet
 
 # View specific log files
-pm2 logs greenwavecoin-monitor-mainnet --lines 100
+pm2 logs folkcompute-monitor-mainnet --lines 100
 
 # Monitor in real-time
 pm2 monit
@@ -55,13 +55,13 @@ pm2 monit
 
 ```powershell
 # Restart
-pm2 restart greenwavecoin-monitor-mainnet
+pm2 restart folkcompute-monitor-mainnet
 
 # Stop
-pm2 stop greenwavecoin-monitor-mainnet
+pm2 stop folkcompute-monitor-mainnet
 
 # Delete
-pm2 delete greenwavecoin-monitor-mainnet
+pm2 delete folkcompute-monitor-mainnet
 
 # Restart all
 pm2 restart all
@@ -145,7 +145,7 @@ When configured with a webhook URL, the monitor will automatically send alerts f
 The monitor sends a JSON payload:
 ```json
 {
-  "text": "🚨 GreenWaveCoin Alert on <network>",
+  "text": "🚨 FolkCompute Alert on <network>",
   "attachments": [{
     "color": "warning",
     "fields": [
@@ -194,10 +194,10 @@ Example script idea (future enhancement):
 pm2 list
 
 # View recent logs
-pm2 logs greenwavecoin-monitor-mainnet --lines 50
+pm2 logs folkcompute-monitor-mainnet --lines 50
 
 # Restart
-pm2 restart greenwavecoin-monitor-mainnet
+pm2 restart folkcompute-monitor-mainnet
 ```
 
 ### No Deployment Found Error

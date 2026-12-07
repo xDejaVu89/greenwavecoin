@@ -1,7 +1,7 @@
 {
-  "name": "greenwavecoin-desktop",
+  "name": "folkcompute-desktop",
   "version": "0.1.0",
-  "description": "GreenWaveCoin Desktop - Wallet, DEX trading, and compute rewards",
+  "description": "FolkCompute Desktop - Wallet, DEX trading, and compute rewards",
   "main": "dist/main/main.js",
   "scripts": {
     "dev": "concurrently \"npm run dev:renderer\" \"npm run dev:electron\"",
@@ -14,7 +14,7 @@
     "preview": "vite preview"
   },
   "keywords": [
-    "greenwave",
+    "folkcompute",
     "wallet",
     "dex",
     "compute",
@@ -51,8 +51,8 @@
     "wait-on": "^7.2.0"
   },
   "build": {
-    "appId": "com.greenwave.desktop",
-    "productName": "GreenWaveCoin",
+    "appId": "com.folkcompute.desktop",
+    "productName": "FolkCompute",
     "directories": {
       "output": "release"
     },
@@ -78,7 +78,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "GreenWaveCoin"
+      "shortcutName": "FolkCompute"
     },
     "mac": {
       "target": ["dmg"],

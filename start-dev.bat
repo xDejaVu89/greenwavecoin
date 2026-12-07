@@ -1,5 +1,5 @@
 @echo off
-echo Starting GreenWaveCoin Development Servers...
+echo Starting FolkCompute Development Servers...
 echo.
 
 REM Kill existing node processes

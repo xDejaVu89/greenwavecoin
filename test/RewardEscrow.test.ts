@@ -18,12 +18,12 @@ describe("RewardEscrow", function () {
   });
 
   beforeEach(async () => {
-    const Token = await ethers.getContractFactory("GreenWaveCoin");
+    const Token = await ethers.getContractFactory("FolkCompute");
     token = await Token.deploy();
     // ethers v6: no .deployed(), contract is ready after deploy
     await token.initializeWithSupply(
-      "GreenWaveCoin",
-      "GWC",
+      "FolkCompute",
+      "FLKC",
       await owner.getAddress(),
       await owner.getAddress(),
       1_000_000 // initial supply in whole tokens

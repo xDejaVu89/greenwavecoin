@@ -1,9 +1,14 @@
+/**
+ * LEGACY_GWC: targets the retired GreenWaveCoin deployment.
+ * Addresses here are not FolkCompute (FLKC) contracts.
+ * Do not run this against mainnet or testnet as part of a FolkCompute launch.
+ */
 import { ethers } from "hardhat";
 
 // Already deployed
-const GWC_TOKEN_ADDRESS = "0x7709cD433dCCf28467d2c9084f4d4db89f3E87B2";
-const GWC_STAKING_ADDRESS = "0x6a5e4DE78a5Be75c308fCb5833ECC35412511D86";
-const GWC_TIMELOCK_ADDRESS = "0xC3F5B6f9E9b531146D23F702AbE930318159Ed02";
+const LEGACY_GWC_TOKEN_ADDRESS = "0x7709cD433dCCf28467d2c9084f4d4db89f3E87B2";
+const LEGACY_GWC_STAKING_ADDRESS = "0x6a5e4DE78a5Be75c308fCb5833ECC35412511D86";
+const LEGACY_GWC_TIMELOCK_ADDRESS = "0xC3F5B6f9E9b531146D23F702AbE930318159Ed02";
 
 async function sleep(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -31,12 +36,12 @@ async function main() {
   console.log("Deploying with account:", deployer.address);
   console.log("Account balance:", ethers.formatEther(await ethers.provider.getBalance(deployer.address)), "MATIC\n");
 
-  const token = await ethers.getContractAt("GreenWaveCoin", GWC_TOKEN_ADDRESS);
+  const token = await ethers.getContractAt("FolkCompute", LEGACY_GWC_TOKEN_ADDRESS);
 
   const deployerBal = await token.balanceOf(deployer.address);
-  const stakingBal = await token.balanceOf(GWC_STAKING_ADDRESS);
-  console.log("Deployer GWC balance:", ethers.formatEther(deployerBal));
-  console.log("Staking GWC balance:", ethers.formatEther(stakingBal));
+  const stakingBal = await token.balanceOf(LEGACY_GWC_STAKING_ADDRESS);
+  console.log("Deployer LEGACY_GWC balance:", ethers.formatEther(deployerBal));
+  console.log("Staking LEGACY_GWC balance:", ethers.formatEther(stakingBal));
 
   const REWARD_POOL_AMOUNT = ethers.parseEther("2100000"); // 10% of supply
 
@@ -44,44 +49,44 @@ async function main() {
     console.log("✅ Staking pool already funded with enough tokens. Skipping.");
   } else {
     // Step 1: Increase max transfer amount to allow the large transfer
-    // Set it to 3,000,000 GWC (enough for reward pool + some buffer)
+    // Set it to 3,000,000 LEGACY_GWC (enough for reward pool + some buffer)
     console.log("📝 Step 1: Increasing max transfer amount to allow large transfer...");
     await sendTxWithRetry(
       () => token.configureFlashLoanProtection(true, 5, ethers.parseEther("3000000")),
       "increaseMaxTransfer"
     );
-    console.log("   ✅ Max transfer amount increased to 3,000,000 GWC");
+    console.log("   ✅ Max transfer amount increased to 3,000,000 LEGACY_GWC");
 
     // Step 2: Fund staking reward pool
-    console.log("📝 Step 2: Funding staking reward pool with 2,100,000 GWC...");
+    console.log("📝 Step 2: Funding staking reward pool with 2,100,000 legacyGwc...");
     await sendTxWithRetry(
-      () => token.transfer(GWC_STAKING_ADDRESS, REWARD_POOL_AMOUNT),
+      () => token.transfer(LEGACY_GWC_STAKING_ADDRESS, REWARD_POOL_AMOUNT),
       "fundRewardPool"
     );
-    console.log("   ✅ Funded staking pool with 2,100,000 GWC");
+    console.log("   ✅ Funded staking pool with 2,100,000 LEGACY_GWC");
 
-    // Step 3: Restore max transfer amount to 210,000 GWC (1% of supply)
-    console.log("📝 Step 3: Restoring max transfer amount to 210,000 GWC...");
+    // Step 3: Restore max transfer amount to 210,000 LEGACY_GWC (1% of supply)
+    console.log("📝 Step 3: Restoring max transfer amount to 210,000 legacyGwc...");
     await sendTxWithRetry(
       () => token.configureFlashLoanProtection(true, 5, ethers.parseEther("210000")),
       "restoreMaxTransfer"
     );
-    console.log("   ✅ Max transfer amount restored to 210,000 GWC");
+    console.log("   ✅ Max transfer amount restored to 210,000 LEGACY_GWC");
   }
 
   // Final balances
   const deployerBalFinal = await token.balanceOf(deployer.address);
-  const stakingBalFinal = await token.balanceOf(GWC_STAKING_ADDRESS);
-  console.log("\nFinal Deployer GWC balance:", ethers.formatEther(deployerBalFinal));
-  console.log("Final Staking GWC balance:", ethers.formatEther(stakingBalFinal));
+  const stakingBalFinal = await token.balanceOf(LEGACY_GWC_STAKING_ADDRESS);
+  console.log("\nFinal Deployer LEGACY_GWC balance:", ethers.formatEther(deployerBalFinal));
+  console.log("Final Staking LEGACY_GWC balance:", ethers.formatEther(stakingBalFinal));
 
   // Final Summary
   console.log("\n🎉 ============================================");
   console.log("   DEPLOYMENT COMPLETE - POLYGON MAINNET");
   console.log("============================================");
-  console.log("GWC Token:        ", GWC_TOKEN_ADDRESS);
-  console.log("GWC Staking:      ", GWC_STAKING_ADDRESS);
-  console.log("GWC Timelock:     ", GWC_TIMELOCK_ADDRESS);
+  console.log("LEGACY_GWC token:        ", LEGACY_GWC_TOKEN_ADDRESS);
+  console.log("LEGACY_GWC staking:      ", LEGACY_GWC_STAKING_ADDRESS);
+  console.log("LEGACY_GWC timelock:     ", LEGACY_GWC_TIMELOCK_ADDRESS);
   console.log("============================================\n");
 
   // Save addresses
@@ -89,9 +94,9 @@ async function main() {
   const addresses = {
     network: "polygon",
     chainId: 137,
-    token: GWC_TOKEN_ADDRESS,
-    staking: GWC_STAKING_ADDRESS,
-    timelock: GWC_TIMELOCK_ADDRESS,
+    token: LEGACY_GWC_TOKEN_ADDRESS,
+    staking: LEGACY_GWC_STAKING_ADDRESS,
+    timelock: LEGACY_GWC_TIMELOCK_ADDRESS,
     deployer: deployer.address,
     deployedAt: new Date().toISOString(),
   };

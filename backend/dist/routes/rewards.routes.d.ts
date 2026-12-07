@@ -1,5 +1,5 @@
 /**
- * GreenWaveCoin — Rewards API Routes
+ * FolkCompute — Rewards API Routes
  * ====================================
  * Connects the reward distribution service to the HTTP API.
  *

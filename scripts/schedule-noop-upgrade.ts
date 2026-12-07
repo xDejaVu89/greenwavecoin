@@ -33,8 +33,8 @@ async function main() {
 
   // Compute current impl and encode upgradeTo(currentImpl)
   const currentImpl = await upgrades.erc1967.getImplementationAddress(tokenProxy);
-  const token = await ethers.getContractAt('GreenWaveCoin', tokenProxy);
-  const timelock = await ethers.getContractAt('GreenWaveTimelock', timelockAddr);
+  const token = await ethers.getContractAt('FolkCompute', tokenProxy);
+  const timelock = await ethers.getContractAt('FolkComputeTimelock', timelockAddr);
 
   const calldata = token.interface.encodeFunctionData('upgradeTo', [currentImpl]);
   const predecessor = ethers.ZeroHash;

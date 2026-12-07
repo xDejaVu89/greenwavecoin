@@ -23,7 +23,7 @@ router.post('/verify-workunit', async (req, res) => {
         const response = await axios_1.default.get(fahApiUrl, {
             timeout: 10000,
             headers: {
-                'User-Agent': 'GreenWaveCoin/1.0'
+                'User-Agent': 'FolkCompute/1.0'
             }
         });
         if (!response.data) {
@@ -38,7 +38,7 @@ router.post('/verify-workunit', async (req, res) => {
         let existingVerification = fahVerification_db_1.fahVerificationDb.findByWalletAndUsername(walletAddress, username);
         let lastClaimedCredits = existingVerification?.lastClaimedCredits || 0;
         let claimableCredits = totalCredits - lastClaimedCredits;
-        // Cap rewards at 50 GWC for testing (50,000 credits)
+        // Cap rewards at 50 FLKC for testing (50,000 credits)
         const MAX_CLAIMABLE_CREDITS = 50000;
         if (claimableCredits > MAX_CLAIMABLE_CREDITS) {
             claimableCredits = MAX_CLAIMABLE_CREDITS;
@@ -64,7 +64,7 @@ router.post('/verify-workunit', async (req, res) => {
             console.error('Merkle tree rebuild failed:', rebuildError.message);
             // Continue anyway - claiming might not work but verification is saved
         }
-        console.log(`Verified FAH user ${username}: ${totalCredits} total credits, ${claimableCredits} claimable = ${rewardAmount} GWC`);
+        console.log(`Verified FAH user ${username}: ${totalCredits} total credits, ${claimableCredits} claimable = ${rewardAmount} FLKC`);
         return res.json({
             success: true,
             username: userData.name,
@@ -101,7 +101,7 @@ router.get('/stats/:username', async (req, res) => {
         const response = await axios_1.default.get(fahApiUrl, {
             timeout: 10000,
             headers: {
-                'User-Agent': 'GreenWaveCoin/1.0'
+                'User-Agent': 'FolkCompute/1.0'
             }
         });
         if (!response.data) {
@@ -117,7 +117,7 @@ router.get('/stats/:username', async (req, res) => {
             totalCredits: userData.score || 0,
             workUnits: userData.wus || 0,
             teams: userData.teams || [],
-            potentialReward: ((userData.score || 0) / 1000).toFixed(4) + ' GWC'
+            potentialReward: ((userData.score || 0) / 1000).toFixed(4) + ' FLKC'
         });
     }
     catch (error) {
@@ -145,7 +145,7 @@ router.get('/claims/:walletAddress', async (req, res) => {
         }
         const pendingClaims = fahVerification_db_1.fahVerificationDb.getPendingClaims(walletAddress);
         const claimsWithDetails = pendingClaims.map(claim => {
-            const claimableCredits = Math.min(claim.totalCredits - claim.lastClaimedCredits, 50000 // Cap at 50 GWC for testing
+            const claimableCredits = Math.min(claim.totalCredits - claim.lastClaimedCredits, 50000 // Cap at 50 FLKC for testing
             );
             const claimableReward = (claimableCredits / 1000).toFixed(4);
             return {
@@ -153,7 +153,7 @@ router.get('/claims/:walletAddress', async (req, res) => {
                 totalCredits: claim.totalCredits,
                 lastClaimedCredits: claim.lastClaimedCredits,
                 claimableCredits,
-                claimableReward: `${claimableReward} GWC`,
+                claimableReward: `${claimableReward} FLKC`,
                 verified: claim.verified,
                 lastUpdated: claim.updatedAt.toISOString()
             };
@@ -161,7 +161,7 @@ router.get('/claims/:walletAddress', async (req, res) => {
         return res.json({
             success: true,
             walletAddress,
-            totalPendingReward: claimsWithDetails.reduce((sum, claim) => sum + parseFloat(claim.claimableReward), 0).toFixed(4) + ' GWC',
+            totalPendingReward: claimsWithDetails.reduce((sum, claim) => sum + parseFloat(claim.claimableReward), 0).toFixed(4) + ' FLKC',
             claims: claimsWithDetails
         });
     }

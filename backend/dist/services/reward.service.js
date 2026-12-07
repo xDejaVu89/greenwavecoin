@@ -1,6 +1,6 @@
 "use strict";
 /**
- * GreenWaveCoin — Reward Distribution Service
+ * FolkCompute — Reward Distribution Service
  * =============================================
  * Bridges the backend coordinator to the on-chain RewardEscrowV2 contract.
  *
@@ -8,15 +8,15 @@
  *  1. Workers submit valid AI results → stored in the `results` table.
  *  2. At the end of each epoch (configurable interval), this service:
  *     a. Reads all valid results for the epoch from the DB.
- *     b. Calculates each worker's GWC reward based on tasks completed + accuracy.
+ *     b. Calculates each worker's FLKC reward based on tasks completed + accuracy.
  *     c. Builds a Merkle tree of (index, wallet, amount) leaves.
  *     d. Stores the tree and proofs in the `reward_epochs` and `reward_claims` tables.
  *     e. Publishes the Merkle root to the RewardEscrowV2 contract on-chain.
  *  3. Workers can call GET /api/rewards/:wallet to get their proof and claim on-chain.
  *
  * Reward Formula:
- *   base reward   = GWC_PER_TASK (default: 1 GWC per valid task)
- *   accuracy bonus = accuracy * GWC_ACCURACY_MULTIPLIER (default: 0.5 GWC per 100% accuracy)
+ *   base reward   = FLKC_PER_TASK (default: 1 FLKC per valid task)
+ *   accuracy bonus = accuracy * FLKC_ACCURACY_MULTIPLIER (default: 0.5 FLKC per 100% accuracy)
  *   total = (base + bonus) * tasks_completed
  */
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -33,9 +33,9 @@ const database_1 = require("../db/database");
 // ---------------------------------------------------------------------------
 // Configuration (from environment variables)
 // ---------------------------------------------------------------------------
-const GWC_PER_TASK = parseFloat(process.env.GWC_PER_TASK || '1.0');
-const GWC_ACCURACY_MULTIPLIER = parseFloat(process.env.GWC_ACCURACY_MULTIPLIER || '0.5');
-const GWC_DECIMALS = 18;
+const FLKC_PER_TASK = parseFloat(process.env.FLKC_PER_TASK || '1.0');
+const FLKC_ACCURACY_MULTIPLIER = parseFloat(process.env.FLKC_ACCURACY_MULTIPLIER || '0.5');
+const FLKC_DECIMALS = 18;
 // ---------------------------------------------------------------------------
 // Database schema for reward tracking
 // ---------------------------------------------------------------------------
@@ -43,7 +43,7 @@ database_1.db.exec(`
   CREATE TABLE IF NOT EXISTS reward_epochs (
     epoch         INTEGER PRIMARY KEY,
     merkle_root   TEXT NOT NULL,
-    total_gwc     TEXT NOT NULL,   -- in wei (string to avoid JS bigint issues)
+    total_flkc     TEXT NOT NULL,   -- in wei (string to avoid JS bigint issues)
     claim_count   INTEGER NOT NULL,
     status        TEXT NOT NULL DEFAULT 'pending', -- pending | published | failed
     tx_hash       TEXT,
@@ -69,8 +69,8 @@ database_1.db.exec(`
 // Prepared statements
 // ---------------------------------------------------------------------------
 const stmts = {
-    insertEpoch: database_1.db.prepare(`INSERT OR IGNORE INTO reward_epochs (epoch, merkle_root, total_gwc, claim_count, status)
-     VALUES (@epoch, @merkle_root, @total_gwc, @claim_count, 'pending')`),
+    insertEpoch: database_1.db.prepare(`INSERT OR IGNORE INTO reward_epochs (epoch, merkle_root, total_flkc, claim_count, status)
+     VALUES (@epoch, @merkle_root, @total_flkc, @claim_count, 'pending')`),
     updateEpochPublished: database_1.db.prepare(`UPDATE reward_epochs SET status = 'published', tx_hash = @tx_hash,
      published_at = unixepoch() WHERE epoch = @epoch`),
     updateEpochFailed: database_1.db.prepare(`UPDATE reward_epochs SET status = 'failed' WHERE epoch = @epoch`),
@@ -99,7 +99,7 @@ function hashLeaf(index, wallet, amountWei) {
 // Core reward calculation
 // ---------------------------------------------------------------------------
 /**
- * Calculate GWC rewards for all workers based on their valid results.
+ * Calculate FLKC rewards for all workers based on their valid results.
  * Optionally filter to results within a specific epoch window.
  */
 function calculateRewards(sinceTimestamp, untilTimestamp) {
@@ -138,17 +138,17 @@ function calculateRewards(sinceTimestamp, untilTimestamp) {
     const rewards = [];
     for (const [wallet, stats] of workerMap.entries()) {
         const avgAccuracy = stats.tasks > 0 ? stats.totalAccuracy / stats.tasks : 0;
-        const amountGwc = (GWC_PER_TASK + avgAccuracy * GWC_ACCURACY_MULTIPLIER) * stats.tasks;
-        const amountWei = BigInt(Math.floor(amountGwc * 10 ** GWC_DECIMALS));
+        const amountFlkc = (FLKC_PER_TASK + avgAccuracy * FLKC_ACCURACY_MULTIPLIER) * stats.tasks;
+        const amountWei = BigInt(Math.floor(amountFlkc * 10 ** FLKC_DECIMALS));
         rewards.push({
             wallet,
             tasksCompleted: stats.tasks,
             totalAccuracy: stats.totalAccuracy,
-            amountGwc: Math.round(amountGwc * 1e6) / 1e6,
+            amountFlkc: Math.round(amountFlkc * 1e6) / 1e6,
             amountWei,
         });
     }
-    return rewards.sort((a, b) => b.amountGwc - a.amountGwc);
+    return rewards.sort((a, b) => b.amountFlkc - a.amountFlkc);
 }
 // ---------------------------------------------------------------------------
 // Merkle tree builder
@@ -176,14 +176,14 @@ function finaliseEpoch(epoch, sinceTimestamp, untilTimestamp) {
         throw new Error('No valid results to reward in this epoch');
     }
     const { tree, root, leaves } = buildMerkleTree(rewards);
-    const totalGwc = rewards.reduce((sum, r) => sum + r.amountGwc, 0);
+    const totalFlkc = rewards.reduce((sum, r) => sum + r.amountFlkc, 0);
     const totalWei = rewards.reduce((sum, r) => sum + r.amountWei, 0n);
     // Store epoch and all claims in DB (atomic transaction)
     const insertAll = database_1.db.transaction(() => {
         stmts.insertEpoch.run({
             epoch,
             merkle_root: root,
-            total_gwc: totalWei.toString(),
+            total_flkc: totalWei.toString(),
             claim_count: rewards.length,
         });
         rewards.forEach((reward, index) => {
@@ -202,7 +202,7 @@ function finaliseEpoch(epoch, sinceTimestamp, untilTimestamp) {
     return {
         epoch,
         merkleRoot: root,
-        totalGwc,
+        totalFlkc,
         claims: rewards,
     };
 }
@@ -225,7 +225,7 @@ function getClaimsForWallet(wallet) {
         index: row.claim_index,
         wallet: row.wallet,
         amountWei: row.amount_wei,
-        amountGwc: (Number(BigInt(row.amount_wei)) / 10 ** GWC_DECIMALS).toFixed(6),
+        amountFlkc: (Number(BigInt(row.amount_wei)) / 10 ** FLKC_DECIMALS).toFixed(6),
         proof: JSON.parse(row.proof),
         claimed: row.claimed === 1,
         epochStatus: row.epoch_status,

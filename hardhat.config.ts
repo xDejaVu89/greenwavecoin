@@ -103,7 +103,7 @@ const config: HardhatUserConfig = {
     runOnCompile: true,
     disambiguatePaths: false,
     strict: true,
-    only: ["GreenWaveCoin"]
+    only: ["FolkCompute"]
   },
 
   // etherscan config is attached below as `any` to avoid HardhatUserConfig typing issues

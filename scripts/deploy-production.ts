@@ -1,19 +1,19 @@
 import { ethers, upgrades, run } from "hardhat";
-import { GreenWaveCoin, GreenWaveStaking, GreenWaveTimelock } from "../typechain-types";
+import { FolkCompute, FolkComputeStaking, FolkComputeTimelock } from "../typechain-types";
 
 /**
- * Production deployment script for GreenWaveCoin ecosystem
+ * Production deployment script for FolkCompute ecosystem
  * 
  * Deploys in this order:
- * 1. GreenWaveCoin (UUPS upgradeable)
- * 2. GreenWaveStaking (UUPS upgradeable)
- * 3. GreenWaveTimelock
+ * 1. FolkCompute (UUPS upgradeable)
+ * 2. FolkComputeStaking (UUPS upgradeable)
+ * 3. FolkComputeTimelock
  * 4. Configure all contracts
  * 5. Transfer ownership to timelock
  * 6. Verify contracts on block explorer
  */
 async function main() {
-  console.log("🚀 Starting GreenWaveCoin Production Deployment...\n");
+  console.log("🚀 Starting FolkCompute Production Deployment...\n");
 
   const [deployer] = await ethers.getSigners();
   console.log("Deploying contracts with account:", deployer.address);
@@ -22,8 +22,8 @@ async function main() {
   // ======================
   // Configuration
   // ======================
-  const TOKEN_NAME = "GreenWaveCoin";
-  const TOKEN_SYMBOL = "GWC";
+  const TOKEN_NAME = "FolkCompute";
+  const TOKEN_SYMBOL = "FLKC";
   const TREASURY_ADDRESS = process.env.TREASURY_ADDRESS || deployer.address;
   
   // Timelock configuration (24 hours delay)
@@ -66,21 +66,21 @@ async function main() {
   // ======================
   // Step 1: Deploy Token
   // ======================
-  console.log("📝 Step 1: Deploying GreenWaveCoin (UUPS Proxy)...");
-  const GreenWaveCoinFactory = await ethers.getContractFactory("GreenWaveCoin");
+  console.log("📝 Step 1: Deploying FolkCompute (UUPS Proxy)...");
+  const FolkComputeFactory = await ethers.getContractFactory("FolkCompute");
   
   const token = await upgrades.deployProxy(
-    GreenWaveCoinFactory,
+    FolkComputeFactory,
     [TOKEN_NAME, TOKEN_SYMBOL, deployer.address, TREASURY_ADDRESS, TOTAL_SUPPLY_TOKENS],
     { 
       kind: "uups",
       initializer: "initializeWithSupply"
     }
-  ) as unknown as GreenWaveCoin;
+  ) as unknown as FolkCompute;
   
   await token.waitForDeployment();
   const tokenAddress = await token.getAddress();
-  console.log("✅ GreenWaveCoin deployed to:", tokenAddress);
+  console.log("✅ FolkCompute deployed to:", tokenAddress);
   
   const tokenImplementation = await upgrades.erc1967.getImplementationAddress(tokenAddress);
   console.log("   Implementation:", tokenImplementation, "\n");
@@ -88,21 +88,21 @@ async function main() {
   // ======================
   // Step 2: Deploy Staking
   // ======================
-  console.log("📝 Step 2: Deploying GreenWaveStaking (UUPS Proxy)...");
-  const GreenWaveStakingFactory = await ethers.getContractFactory("GreenWaveStaking");
+  console.log("📝 Step 2: Deploying FolkComputeStaking (UUPS Proxy)...");
+  const FolkComputeStakingFactory = await ethers.getContractFactory("FolkComputeStaking");
   
   const staking = await upgrades.deployProxy(
-    GreenWaveStakingFactory,
+    FolkComputeStakingFactory,
     [tokenAddress, REWARD_RATE, MINIMUM_STAKING_PERIOD],
     { 
       kind: "uups",
       initializer: "initialize"
     }
-  ) as unknown as GreenWaveStaking;
+  ) as unknown as FolkComputeStaking;
   
   await staking.waitForDeployment();
   const stakingAddress = await staking.getAddress();
-  console.log("✅ GreenWaveStaking deployed to:", stakingAddress);
+  console.log("✅ FolkComputeStaking deployed to:", stakingAddress);
   
   const stakingImplementation = await upgrades.erc1967.getImplementationAddress(stakingAddress);
   console.log("   Implementation:", stakingImplementation, "\n");
@@ -110,11 +110,11 @@ async function main() {
   // ======================
   // Step 3: Deploy Timelock (UUPS Proxy)
   // ======================
-  console.log("📝 Step 3: Deploying GreenWaveTimelock (UUPS Proxy)...");
-  const GreenWaveTimelockFactory = await ethers.getContractFactory("GreenWaveTimelock");
+  console.log("📝 Step 3: Deploying FolkComputeTimelock (UUPS Proxy)...");
+  const FolkComputeTimelockFactory = await ethers.getContractFactory("FolkComputeTimelock");
 
   const timelock = await upgrades.deployProxy(
-    GreenWaveTimelockFactory,
+    FolkComputeTimelockFactory,
     [
       TIMELOCK_DELAY,
       [deployer.address], // proposers
@@ -125,11 +125,11 @@ async function main() {
       kind: "uups",
       initializer: "initialize"
     }
-  ) as unknown as GreenWaveTimelock;
+  ) as unknown as FolkComputeTimelock;
 
   await timelock.waitForDeployment();
   const timelockAddress = await timelock.getAddress();
-  console.log("✅ GreenWaveTimelock deployed to:", timelockAddress);
+  console.log("✅ FolkComputeTimelock deployed to:", timelockAddress);
   const timelockImpl = await upgrades.erc1967.getImplementationAddress(timelockAddress);
   console.log("   Implementation:", timelockImpl);
   console.log("   Delay:", TIMELOCK_DELAY / 3600, "hours\n");
@@ -137,7 +137,7 @@ async function main() {
   // ======================
   // Step 4: Configure Token
   // ======================
-  console.log("📝 Step 4: Configuring GreenWaveCoin...");
+  console.log("📝 Step 4: Configuring FolkCompute...");
   
   // Configure staking contract
   console.log("   Setting staking contract...");
@@ -265,11 +265,11 @@ async function main() {
   console.log("🎉 DEPLOYMENT COMPLETE!");
   console.log("=".repeat(70));
   console.log("\n📋 Contract Addresses:");
-  console.log("  GreenWaveCoin (Proxy):", tokenAddress);
-  console.log("  GreenWaveCoin (Implementation):", tokenImplementation);
-  console.log("  GreenWaveStaking (Proxy):", stakingAddress);
-  console.log("  GreenWaveStaking (Implementation):", stakingImplementation);
-  console.log("  GreenWaveTimelock:", timelockAddress);
+  console.log("  FolkCompute (Proxy):", tokenAddress);
+  console.log("  FolkCompute (Implementation):", tokenImplementation);
+  console.log("  FolkComputeStaking (Proxy):", stakingAddress);
+  console.log("  FolkComputeStaking (Implementation):", stakingImplementation);
+  console.log("  FolkComputeTimelock:", timelockAddress);
   
   console.log("\n📊 Contract State:");
   console.log("  Total Supply:", ethers.formatEther(totalSupply), TOKEN_SYMBOL);

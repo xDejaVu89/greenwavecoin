@@ -39,8 +39,8 @@ async function main() {
 
   if (!tokenProxy || !timelockAddr) throw new Error('Missing TOKEN_ADDRESS or TIMELOCK_ADDRESS');
 
-  const token = await ethers.getContractAt('GreenWaveCoin', tokenProxy);
-  const timelock = await ethers.getContractAt('GreenWaveTimelock', timelockAddr);
+  const token = await ethers.getContractAt('FolkCompute', tokenProxy);
+  const timelock = await ethers.getContractAt('FolkComputeTimelock', timelockAddr);
 
   // Determine current impl and calldata
   const currentImpl = await upgrades.erc1967.getImplementationAddress(tokenProxy);

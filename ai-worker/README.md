@@ -1,13 +1,13 @@
-# GreenWaveCoin AI Worker
+# FolkCompute AI Worker
 
-The AI Worker is the distributed compute node for the GreenWaveCoin network. Instead of folding proteins (Folding@Home), participants contribute CPU/GPU time to **Neural Architecture Search (NAS)** — systematically testing neural network configurations to discover more efficient AI algorithms.
+The AI Worker is the distributed compute node for the FolkCompute network. Instead of folding proteins (Folding@Home), participants contribute CPU/GPU time to **Neural Architecture Search (NAS)** — systematically testing neural network configurations to discover more efficient AI algorithms.
 
 ## How It Works
 
 1. The **task generator** seeds the backend with algorithm configurations to test.
 2. Each **worker node** fetches a task, trains a small neural network on a benchmark dataset, and reports accuracy + training time back to the coordinator.
 3. The **evolution engine** (inside the task generator) selects the best-performing configurations, mutates and crosses them, and seeds the next generation — gradually converging on better architectures.
-4. Workers are rewarded in **GreenWaveCoin (GWC)** proportional to the compute they contribute.
+4. Workers are rewarded in **FolkCompute (FLKC)** proportional to the compute they contribute.
 
 ## Architecture
 

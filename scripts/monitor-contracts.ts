@@ -1,5 +1,5 @@
 import { ethers } from "hardhat";
-import { GreenWaveCoin, GreenWaveStaking } from "../typechain-types";
+import { FolkCompute, FolkComputeStaking } from "../typechain-types";
 import fs from "fs";
 
 /**
@@ -67,8 +67,8 @@ async function main() {
   console.log("   Timelock:", deployment.contracts.timelock, "\n");
 
   // Get contract instances
-  const token = await ethers.getContractAt("GreenWaveCoin", deployment.contracts.token.proxy) as unknown as GreenWaveCoin;
-  const staking = await ethers.getContractAt("GreenWaveStaking", deployment.contracts.staking.proxy) as unknown as GreenWaveStaking;
+  const token = await ethers.getContractAt("FolkCompute", deployment.contracts.token.proxy) as unknown as FolkCompute;
+  const staking = await ethers.getContractAt("FolkComputeStaking", deployment.contracts.staking.proxy) as unknown as FolkComputeStaking;
 
   // === Token Metrics ===
   console.log("🪙 Token Metrics");
@@ -124,7 +124,7 @@ async function main() {
   // === Timelock ===
   if (deployment.contracts.timelock) {
     console.log("⏰ Timelock");
-    const timelock = await ethers.getContractAt("GreenWaveTimelock", deployment.contracts.timelock);
+    const timelock = await ethers.getContractAt("FolkComputeTimelock", deployment.contracts.timelock);
     const minDelay = await timelock.getMinDelay();
     console.log("   Min Delay:", minDelay.toString(), "seconds (", Number(minDelay) / 3600, "hours )\n");
   }
@@ -153,7 +153,7 @@ async function main() {
   };
 
   if (deployment.contracts.timelock) {
-    const timelock = await ethers.getContractAt("GreenWaveTimelock", deployment.contracts.timelock);
+    const timelock = await ethers.getContractAt("FolkComputeTimelock", deployment.contracts.timelock);
     const minDelay = await timelock.getMinDelay();
     metrics.timelock = {
       address: deployment.contracts.timelock,
@@ -180,7 +180,7 @@ async function main() {
   // Optional: Send webhooks if configured
   const hasAlerts = alerts.length > 0;
   if (hasAlerts) {
-    const title = `GreenWaveCoin Alert on ${network.name}`;
+    const title = `FolkCompute Alert on ${network.name}`;
     const summary = alerts.join("\n");
     try {
       const fetch = (await import("node-fetch")).default;
@@ -224,7 +224,7 @@ async function main() {
       // Discord webhook
       if (process.env.DISCORD_WEBHOOK) {
         const discordPayload = {
-          username: "GWV Monitor",
+          username: "FLKC Monitor",
           embeds: [
             {
               title: title,

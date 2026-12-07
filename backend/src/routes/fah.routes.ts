@@ -45,7 +45,7 @@ router.post('/verify-workunit', async (req: Request, res: Response) => {
     const response = await axios.get(fahApiUrl, {
       timeout: 10000,
       headers: {
-        'User-Agent': 'GreenWaveCoin/1.0'
+        'User-Agent': 'FolkCompute/1.0'
       }
     });
 
@@ -68,7 +68,7 @@ router.post('/verify-workunit', async (req: Request, res: Response) => {
     let lastClaimedCredits = existingVerification?.lastClaimedCredits || 0;
     let claimableCredits = totalCredits - lastClaimedCredits;
     
-    // Cap rewards at 50 GWC for testing (50,000 credits)
+    // Cap rewards at 50 FLKC for testing (50,000 credits)
     const MAX_CLAIMABLE_CREDITS = 50000;
     if (claimableCredits > MAX_CLAIMABLE_CREDITS) {
       claimableCredits = MAX_CLAIMABLE_CREDITS;
@@ -97,7 +97,7 @@ router.post('/verify-workunit', async (req: Request, res: Response) => {
       // Continue anyway - claiming might not work but verification is saved
     }
 
-    console.log(`Verified FAH user ${username}: ${totalCredits} total credits, ${claimableCredits} claimable = ${rewardAmount} GWC`);
+    console.log(`Verified FAH user ${username}: ${totalCredits} total credits, ${claimableCredits} claimable = ${rewardAmount} FLKC`);
     
     return res.json({
       success: true,
@@ -141,7 +141,7 @@ router.get('/stats/:username', async (req: Request, res: Response) => {
     const response = await axios.get(fahApiUrl, {
       timeout: 10000,
       headers: {
-        'User-Agent': 'GreenWaveCoin/1.0'
+        'User-Agent': 'FolkCompute/1.0'
       }
     });
 
@@ -160,7 +160,7 @@ router.get('/stats/:username', async (req: Request, res: Response) => {
       totalCredits: userData.score || 0,
       workUnits: userData.wus || 0,
       teams: userData.teams || [],
-      potentialReward: ((userData.score || 0) / 1000).toFixed(4) + ' GWC'
+      potentialReward: ((userData.score || 0) / 1000).toFixed(4) + ' FLKC'
     });
 
   } catch (error: any) {
@@ -196,7 +196,7 @@ router.get('/claims/:walletAddress', async (req: Request, res: Response) => {
     const claimsWithDetails = pendingClaims.map(claim => {
       const claimableCredits = Math.min(
         claim.totalCredits - claim.lastClaimedCredits,
-        50000 // Cap at 50 GWC for testing
+        50000 // Cap at 50 FLKC for testing
       );
       const claimableReward = (claimableCredits / 1000).toFixed(4);
 
@@ -205,7 +205,7 @@ router.get('/claims/:walletAddress', async (req: Request, res: Response) => {
         totalCredits: claim.totalCredits,
         lastClaimedCredits: claim.lastClaimedCredits,
         claimableCredits,
-        claimableReward: `${claimableReward} GWC`,
+        claimableReward: `${claimableReward} FLKC`,
         verified: claim.verified,
         lastUpdated: claim.updatedAt.toISOString()
       };
@@ -216,7 +216,7 @@ router.get('/claims/:walletAddress', async (req: Request, res: Response) => {
       walletAddress,
       totalPendingReward: claimsWithDetails.reduce((sum, claim) =>
         sum + parseFloat(claim.claimableReward), 0
-      ).toFixed(4) + ' GWC',
+      ).toFixed(4) + ' FLKC',
       claims: claimsWithDetails
     });
 

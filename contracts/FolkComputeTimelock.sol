@@ -5,14 +5,14 @@ import { TimelockControllerUpgradeable } from "@openzeppelin/contracts-upgradeab
 import { UUPSUpgradeable } from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 
 /**
- * @title GreenWaveTimelock
- * @dev TimelockController for GreenWaveCoin governance and upgrades
+ * @title FolkComputeTimelock
+ * @dev TimelockController for FolkCompute governance and upgrades
  * - Enforces delay between proposal and execution
  * - Supports multiple proposers and executors
  * - Can be used to govern upgrades, parameter changes, and emergency actions
  * - UUPS upgradeability
  */
-contract GreenWaveTimelock is TimelockControllerUpgradeable, UUPSUpgradeable {
+contract FolkComputeTimelock is TimelockControllerUpgradeable, UUPSUpgradeable {
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
         _disableInitializers();

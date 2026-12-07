@@ -2,11 +2,11 @@ import { ethers, upgrades, run } from "hardhat";
 import fs from "fs";
 
 /**
- * Upgrade script: GreenWaveCoin -> GreenWaveCoinV2 via Timelock
+ * Upgrade script: FolkCompute -> FolkComputeV2 via Timelock
  * Assumes token ownership is the TimelockController and deployer has proposer/executor roles.
  */
 async function main() {
-  console.log("🆙 Starting Upgrade to GreenWaveCoinV2...\n");
+  console.log("🆙 Starting Upgrade to FolkComputeV2...\n");
 
   const [deployer] = await ethers.getSigners();
   const network = await ethers.provider.getNetwork();
@@ -40,7 +40,7 @@ async function main() {
 
   // Prepare new implementation
   console.log("📝 Deploying V2 implementation (prepareUpgrade)...");
-  const V2Factory = await ethers.getContractFactory("GreenWaveCoinV2");
+  const V2Factory = await ethers.getContractFactory("FolkComputeV2");
   // Specify kind explicitly for UUPS proxy
   const newImpl = await upgrades.prepareUpgrade(tokenProxy, V2Factory, { kind: "uups" });
   console.log("✅ New Implementation:", newImpl);
@@ -57,8 +57,8 @@ async function main() {
   }
 
   // Build timelock operation
-  const token = await ethers.getContractAt("GreenWaveCoin", tokenProxy);
-  const timelock = await ethers.getContractAt("GreenWaveTimelock", timelockAddress);
+  const token = await ethers.getContractAt("FolkCompute", tokenProxy);
+  const timelock = await ethers.getContractAt("FolkComputeTimelock", timelockAddress);
 
   const data = token.interface.encodeFunctionData("upgradeTo", [newImpl]);
   const predecessor = ethers.ZeroHash;
@@ -100,7 +100,7 @@ async function main() {
   }
 
   console.log("🧪 Verifying new function...");
-  const v2 = await ethers.getContractAt("GreenWaveCoinV2", tokenProxy);
+  const v2 = await ethers.getContractAt("FolkComputeV2", tokenProxy);
   const version = await v2.version();
   console.log("version():", version.toString());
   if (version !== 2n) throw new Error("version() did not return 2");

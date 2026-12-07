@@ -1,5 +1,5 @@
 /**
- * GreenWaveCoin — PM2 Ecosystem Configuration
+ * FolkCompute — PM2 Ecosystem Configuration
  * =============================================
  * Use this file to manage the backend coordinator with PM2 for
  * production deployments without Docker.
@@ -10,14 +10,14 @@
  *   pm2 start ecosystem.config.js
  *   pm2 save          # persist across reboots
  *   pm2 startup       # auto-start on boot
- *   pm2 logs gwc-coordinator
+ *   pm2 logs flkc-coordinator
  *   pm2 monit
  */
 
 module.exports = {
   apps: [
     {
-      name: 'gwc-coordinator',
+      name: 'flkc-coordinator',
       script: './backend/dist/index.js',
       cwd: __dirname,
       instances: 1,

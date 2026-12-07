@@ -50,7 +50,7 @@ async function main() {
   }
 
   const summaryMdLines: string[] = [];
-  summaryMdLines.push(`# GreenWaveCoin Daily Digest (${network.name})`);
+  summaryMdLines.push(`# FolkCompute Daily Digest (${network.name})`);
   summaryMdLines.push(`Date: ${new Date(now).toISOString()}`);
   summaryMdLines.push('');
   summaryMdLines.push(`- Metrics snapshots: ${metricsCount}`);
@@ -98,7 +98,7 @@ async function main() {
   // Optional: POST digest to Slack/Discord if configured
   try {
     const fetch = (await import('node-fetch')).default;
-    const title = `GreenWaveCoin Daily Digest (${network.name})`;
+    const title = `FolkCompute Daily Digest (${network.name})`;
     const summary = `Metrics: ${metricsCount} | Invariants: ${invariantCount} | Alerts: ${alertCount}`;
 
     if (process.env.SLACK_WEBHOOK) {
@@ -112,7 +112,7 @@ async function main() {
     if (process.env.DISCORD_WEBHOOK) {
       await fetch(process.env.DISCORD_WEBHOOK, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'GWV Monitor', embeds: [{ title, description: summary, color: 0x3498db }] })
+        body: JSON.stringify({ username: 'FLKC Monitor', embeds: [{ title, description: summary, color: 0x3498db }] })
       });
       console.log('📤 Digest summary sent to Discord');
     }

@@ -1,7 +1,7 @@
-# GreenWaveCoin - Complete Project Inventory
+# FolkCompute - Complete Project Inventory
 
 **Version**: 1.0.0  
-**Status**: Production Ready  
+**Status**: Code inventory only. FolkCompute is not deployed. Older production-ready claims are archived under legacy/gwc.  
 **Last Updated**: December 2024
 
 ---
@@ -11,15 +11,15 @@
 ### Production Contracts
 ```
 contracts/
-├── GreenWaveCoin.sol (17.911 KiB)
+├── FolkCompute.sol (17.911 KiB)
 │   ├── ERC20 with fees, governance, flash protection
 │   ├── UUPS upgradeable
 │   └── 100% test coverage
-├── GreenWaveStaking.sol
+├── FolkComputeStaking.sol
 │   ├── Time-based APR staking
 │   ├── Reentrancy protected
 │   └── Emergency withdraw
-└── GreenWaveTimelock.sol
+└── FolkComputeTimelock.sol
     ├── 24-hour governance delay
     ├── Multi-sig admin support
     └── OpenZeppelin TimelockController
@@ -42,13 +42,13 @@ contracts/test/
 test/
 ├── fees.test.ts (4 tests)
 │   └── Fee calculation, distribution, edge cases
-├── GreenWaveCoin.test.ts (8 tests)
+├── FolkCompute.test.ts (8 tests)
 │   └── Basic token functionality
-├── GreenWaveCoin.advanced.test.ts (9 tests)
+├── FolkCompute.advanced.test.ts (9 tests)
 │   └── Stress tests, edge cases, patterns
-├── GreenWaveCoin.ecosystem.test.ts (6 tests)
+├── FolkCompute.ecosystem.test.ts (6 tests)
 │   └── Token features, staking, governance
-├── GreenWaveCoin.gas.test.ts (3 tests)
+├── FolkCompute.gas.test.ts (3 tests)
 │   └── Gas benchmarks and optimizations
 ├── integration.test.ts (6 tests)
 │   └── Token-staking flows, governance, emergencies
@@ -396,7 +396,7 @@ docs/
 
 ## Conclusion
 
-**GreenWaveCoin is production-ready.**
+**FolkCompute is production-ready.**
 
 - ✅ All critical security issues resolved
 - ✅ Comprehensive test coverage (59 tests, 100% passing)

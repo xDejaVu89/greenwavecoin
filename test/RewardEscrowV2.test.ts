@@ -18,11 +18,11 @@ describe("RewardEscrowV2 with SimpleStaking", function () {
   });
 
   beforeEach(async () => {
-    const Token = await ethers.getContractFactory("GreenWaveCoin");
+    const Token = await ethers.getContractFactory("FolkCompute");
     token = await Token.deploy();
     await token.initializeWithSupply(
-      "GreenWaveCoin",
-      "GWC",
+      "FolkCompute",
+      "FLKC",
       await owner.getAddress(),
       await owner.getAddress(),
       1_000_000
