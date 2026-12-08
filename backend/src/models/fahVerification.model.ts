@@ -44,7 +44,7 @@ export class FAHVerificationStore {
    */
   async findByWallet(walletAddress: string): Promise<FAHVerification[]> {
     const results: FAHVerification[] = [];
-    for (const [key, verification] of this.verifications.entries()) {
+    for (const verification of this.verifications.values()) {
       if (verification.walletAddress.toLowerCase() === walletAddress.toLowerCase()) {
         results.push(verification);
       }

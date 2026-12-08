@@ -93,6 +93,10 @@ LEGACY_GWC_API_URL = "https://api.greenwavecoin.com"  # LEGACY_GWC
 # Placeholder until a FolkCompute coordinator is deployed. Override with BACKEND_BASE_URL.
 BACKEND_URL = os.environ.get("BACKEND_BASE_URL", "https://api.folkcompute.com")
 # No key is embedded. Protected routes fail closed when this is empty.
+# Sent as X-API-Key. worker.py sends the same secret as Authorization: Bearer.
+# The coordinator compares it in constant time. A stored result can still be
+# rewardEligible=false: self-reported accuracy is not paid unless the server
+# sets ENABLE_SELF_REPORTED_REWARDS (default off).
 WORKER_API_KEY = os.environ.get("WORKER_API_KEY", "").strip()
 APP_VERSION    = "1.0.10"
 POLL_INTERVAL  = 30

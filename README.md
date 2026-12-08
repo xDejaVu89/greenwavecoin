@@ -17,12 +17,17 @@ legacy/gwc/         Retired GreenWaveCoin (LEGACY_GWC) deployment records and ar
 
 ## Token
 
+The launch policy is a fair launch. FLKC is an optional thank-you for verified useful compute, planned around BOINC credit. There is no premine, no founder allocation, no liquidity pool, and no sale or price promotion. Details are in [docs/TOKENOMICS.md](docs/TOKENOMICS.md).
+
+`contracts/FolkCompute.sol` `initialize` still mints 21,000,000 tokens to the owner. That mint is not the launch policy. Do not deploy this initializer as FolkCompute. A figure of 1,000,000 in older docs was a different draft and is withdrawn.
+
 | | |
 | --- | --- |
 | Name | FolkCompute |
 | Symbol | FLKC |
 | Status | Not deployed |
-| Supply on a fresh `initialize` | 21,000,000 tokens |
+| Launch policy | Zero premine. Rewards only for verified work. No founder share. No liquidity. |
+| Current `initialize` | Mints 21,000,000 to the owner. Not the policy. Do not deploy as-is. |
 
 Do not point a wallet, worker, or script at a GreenWaveCoin (LEGACY_GWC) address and treat the balance as FLKC.
 

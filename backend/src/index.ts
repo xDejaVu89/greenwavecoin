@@ -60,7 +60,7 @@ const generalLimiter = rateLimit({
 
 const writeLimiter = rateLimit({
   windowMs: 60000,
-  max: 30, // max 30 result submissions per minute per IP
+  max: process.env.NODE_ENV === 'test' ? 100000 : 30, // max 30 result submissions per minute per IP
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Result submission rate limit exceeded.' },
@@ -140,7 +140,7 @@ if (process.env.NODE_ENV !== 'test') {
     { layers: [128, 64, 64, 32],   activation: 'relu',       dropout: 0.25, lr: 0.001,  bs: 32,  epochs: 150, n_samples: 10000 },
   ];
 
-  function generateTaskPayload(): string {
+  const generateTaskPayload = (): string => {
     const tpl = TASK_TEMPLATES[Math.floor(Math.random() * TASK_TEMPLATES.length)];
     const seed = Math.floor(Math.random() * 999999) + 1;
     return JSON.stringify({
@@ -155,9 +155,9 @@ if (process.env.NODE_ENV !== 'test') {
       dataset_seed:  seed,
       n_samples:     tpl.n_samples,
     });
-  }
+  };
 
-  function refillQueue() {
+  const refillQueue = () => {
     const current = taskService.getQueueLength();
     if (current >= MIN_QUEUE_SIZE) return;
     const toAdd = TARGET_QUEUE - current;
@@ -165,7 +165,7 @@ if (process.env.NODE_ENV !== 'test') {
       taskService.addTask(generateTaskPayload());
     }
     console.log(`[TASK-GEN] Queue was ${current}, added ${toAdd} tasks (queue now ${TARGET_QUEUE})`);
-  }
+  };
 
   // Seed immediately on startup so workers never wait
   refillQueue();
@@ -188,7 +188,7 @@ if (process.env.NODE_ENV !== 'test') {
       console.log(`[EPOCH] Auto-finalising epoch with ${pending.length} worker(s)...`);
       const epoch = getNextEpoch();
       const result = finaliseEpoch(epoch);
-      console.log(`[EPOCH] Epoch ${epoch} finalised — ${result.totalFlkc.toFixed(2)} FLKC across ${result.claims.length} workers`);
+      console.log(`[EPOCH] Epoch ${epoch} finalised — ${result.totalFlkc} FLKC across ${result.claims.length} workers`);
 
       if (chainService.isConfigured) {
         console.log(`[EPOCH] Publishing epoch ${epoch} on-chain...`);

@@ -1,8 +1,17 @@
 import Database from 'better-sqlite3';
+import fs from 'fs';
 import path from 'path';
 import { FAHVerification } from './fahVerification.model';
 
-const dbPath = path.join(__dirname, '../../data/fah_verifications.db');
+const dbPath = process.env.FAH_DB_PATH
+  || path.join(
+    process.env.DB_PATH ? path.dirname(process.env.DB_PATH) : path.join(__dirname, '../../data'),
+    'fah_verifications.db'
+  );
+const fahDir = path.dirname(dbPath);
+if (!fs.existsSync(fahDir)) {
+  fs.mkdirSync(fahDir, { recursive: true });
+}
 const db = new Database(dbPath);
 
 // Initialize database schema
@@ -67,7 +76,7 @@ export class FAHVerificationDatabase {
   ): FAHVerification | undefined {
     const stmt = db.prepare(`
       SELECT * FROM fah_verifications
-      WHERE wallet_address = ? AND fah_username = ?
+      WHERE LOWER(wallet_address) = LOWER(?) AND LOWER(fah_username) = LOWER(?)
     `);
 
     const row = stmt.get(walletAddress, fahUsername) as any;
@@ -80,7 +89,7 @@ export class FAHVerificationDatabase {
   findByWallet(walletAddress: string): FAHVerification[] {
     const stmt = db.prepare(`
       SELECT * FROM fah_verifications
-      WHERE wallet_address = ?
+      WHERE LOWER(wallet_address) = LOWER(?)
       ORDER BY updated_at DESC
     `);
 
@@ -94,7 +103,7 @@ export class FAHVerificationDatabase {
   getPendingClaims(walletAddress: string): FAHVerification[] {
     const stmt = db.prepare(`
       SELECT * FROM fah_verifications
-      WHERE wallet_address = ? AND verified = 1 AND total_credits > last_claimed_credits
+      WHERE LOWER(wallet_address) = LOWER(?) AND verified = 1 AND total_credits > last_claimed_credits
       ORDER BY updated_at DESC
     `);
 
@@ -110,7 +119,7 @@ export class FAHVerificationDatabase {
       UPDATE fah_verifications
       SET last_claimed_credits = last_claimed_credits + ?,
           updated_at = ?
-      WHERE wallet_address = ? AND fah_username = ?
+      WHERE LOWER(wallet_address) = LOWER(?) AND LOWER(fah_username) = LOWER(?)
     `);
 
     stmt.run(creditsClaimed, Date.now(), walletAddress, fahUsername);
@@ -155,6 +164,16 @@ export class FAHVerificationDatabase {
       createdAt: new Date(row.created_at),
       updatedAt: new Date(row.updated_at)
     };
+  }
+
+  count(): number {
+    const row = db.prepare(`SELECT COUNT(*) as count FROM fah_verifications`).get() as { count: number };
+    return row.count;
+  }
+
+  /** Test helper. Production code does not call this. */
+  clearAll(): void {
+    db.exec(`DELETE FROM fah_verifications`);
   }
 
   /**

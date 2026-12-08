@@ -1,50 +1,28 @@
 import { Router } from 'express';
-import { createHash } from 'crypto';
+import { getBytes, verifyMessage } from 'ethers';
 import { taskService, AIMetrics } from '../services/task.service';
 import { requireAdminKey, requireWorkerKey } from '../middleware/auth';
 import { validateSubmitResult } from '../middleware/validate';
+import { selfReportedRewardsEnabled, SELF_REPORTED_REWARDS_DISABLED_NOTE } from '../utils/flags';
+import { canonicalResultHash, taskConfigMatches } from '../utils/result-hash';
 
 export const resultsRouter = Router();
 
 /**
- * Deep-sort replacer for JSON.stringify — sorts all object keys recursively.
- * This matches Python's json.dumps(sort_keys=True) behavior exactly.
- */
-function deepSortReplacer(_key: string, value: unknown): unknown {
-  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-    return Object.keys(value as Record<string, unknown>)
-      .sort()
-      .reduce((sorted: Record<string, unknown>, k) => {
-        sorted[k] = (value as Record<string, unknown>)[k];
-        return sorted;
-      }, {});
-  }
-  return value;
-}
-
-/**
- * Verify the AI result hash submitted by a worker.
- * The hash is a SHA-256 of: { task_id, config, accuracy, final_loss, param_count }
- * with ALL keys sorted recursively (matching Python's json.dumps(sort_keys=True,
- * separators=(',', ':')) behavior).
+ * The hash covers worker-supplied metrics. It is accepted as a fingerprint only
+ * when the submitted config is the task payload. It is not proof the work ran.
+ * Epoch pay is a separate rewardEligible bit, default off.
  */
 function verifyAIHash(
   taskId: string,
+  taskPayload: string,
   config: Record<string, unknown>,
   metrics: AIMetrics,
   submittedHash: string
 ): boolean {
   try {
-    const obj = {
-      task_id: taskId,
-      config,
-      accuracy: metrics.accuracy,
-      final_loss: metrics.final_loss,
-      param_count: metrics.param_count,
-    };
-    // Use deepSortReplacer + no spaces to match Python: json.dumps(sort_keys=True, separators=(',', ':'))
-    const canonical = JSON.stringify(obj, deepSortReplacer as (key: string, value: unknown) => unknown);
-    const expected = '0x' + createHash('sha256').update(canonical).digest('hex');
+    if (!taskConfigMatches(taskPayload, config)) return false;
+    const expected = canonicalResultHash(taskId, config, metrics);
     return expected.toLowerCase() === submittedHash.toLowerCase();
   } catch {
     return false;
@@ -67,32 +45,49 @@ resultsRouter.post('/', requireWorkerKey, validateSubmitResult, (req, res) => {
   let validSignature = false;
 
   if (metrics && config) {
-    // AI worker path: verify SHA-256 hash of metrics
-    validSignature = verifyAIHash(id, config, metrics as AIMetrics, hash);
+    validSignature = verifyAIHash(id, task.payload, config, metrics as AIMetrics, hash);
   } else {
-    // Legacy Rust worker path: verify ethers signature of blake3 hash
+    // Legacy path: the wallet signed the hash. The hash is still not tied to
+    // a measured BOINC result, so reward eligibility stays behind the flag.
     try {
-      const { getBytes, verifyMessage } = require('ethers');
-      const msgBytes = getBytes(hash);
-      const recovered = verifyMessage(msgBytes, signature);
+      const recovered = verifyMessage(getBytes(hash), signature);
       validSignature = recovered.toLowerCase() === String(worker).toLowerCase();
     } catch (_e) {
       validSignature = false;
     }
   }
 
-  taskService.addResult({
+  const rewardEligible = validSignature && selfReportedRewardsEnabled();
+  const stored = taskService.addResult({
     id,
     worker,
     hash,
     signature,
     receivedAt: Date.now(),
     validSignature,
+    rewardEligible,
     metrics: metrics as AIMetrics | undefined,
     config: config as Record<string, unknown> | undefined,
   });
 
-  res.json({ accepted: true, validSignature });
+  let rewardNote: string | undefined;
+  if (!stored.rewardEligible) {
+    if (!stored.validSignature) {
+      rewardNote = 'Result was stored but did not pass verification, so it will not be paid.';
+    } else if (!selfReportedRewardsEnabled()) {
+      rewardNote = SELF_REPORTED_REWARDS_DISABLED_NOTE;
+    } else {
+      rewardNote = 'This task and wallet were already stored and are not reward-eligible.';
+    }
+  }
+
+  res.json({
+    accepted: true,
+    duplicate: stored.duplicate,
+    validSignature: stored.validSignature,
+    rewardEligible: stored.rewardEligible,
+    ...(rewardNote ? { rewardNote } : {}),
+  });
 });
 
 /**

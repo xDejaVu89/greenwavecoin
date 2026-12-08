@@ -19,12 +19,15 @@ import {
   finaliseEpoch,
   markEpochPublished,
   markEpochFailed,
+  markRewardClaimed,
   getClaimsForWallet,
   getNextEpoch,
 } from '../services/reward.service';
 import { chainService } from '../services/chain.service';
 import { requireAdminKey } from '../middleware/auth';
 import { validateWalletParam } from '../middleware/validate';
+import { formatWei } from '../utils/reward-math';
+import { normalizeWallet } from '../utils/wallet';
 
 const router = Router();
 
@@ -35,16 +38,17 @@ const router = Router();
 router.get('/preview', (_req: Request, res: Response) => {
   try {
     const rewards = calculateRewards();
-    const totalFlkc = rewards.reduce((sum, r) => sum + r.amountFlkc, 0);
+    const totalWei = rewards.reduce((sum, r) => sum + r.amountWei, 0n);
     res.json({
       preview: true,
       nextEpoch: getNextEpoch(),
       workerCount: rewards.length,
-      totalFlkc: totalFlkc.toFixed(6),
+      totalFlkc: formatWei(totalWei),
       rewards: rewards.map(r => ({
         wallet: r.wallet,
         tasksCompleted: r.tasksCompleted,
         amountFlkc: r.amountFlkc,
+        amountWei: r.amountWei.toString(),
       })),
     });
   } catch (err: any) {
@@ -86,12 +90,29 @@ router.get('/chain-status', requireAdminKey, async (_req: Request, res: Response
  * Returns the best available claim proof for a wallet — formatted for the /claim page.
  * Finds the most recent published epoch with an unclaimed reward for this wallet.
  */
-router.get('/proof', (req: Request, res: Response) => {
-  const wallet = (req.query.wallet as string || '').toLowerCase();
-  if (!wallet || !wallet.startsWith('0x')) {
-    return res.status(400).json({ error: 'wallet query parameter is required (0x...)' });
+async function refreshClaimedFromChain(wallet: string): Promise<void> {
+  if (!chainService.canRead) return;
+  const claims = getClaimsForWallet(wallet);
+  for (const claim of claims) {
+    if (claim.claimed) continue;
+    try {
+      const onChain = await chainService.isClaimed(claim.epoch, claim.index);
+      if (onChain) markRewardClaimed(claim.epoch, claim.wallet);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn(`[REWARD] Could not read on-chain claimed bit: ${message}`);
+      return;
+    }
+  }
+}
+
+router.get('/proof', async (req: Request, res: Response) => {
+  const wallet = normalizeWallet(req.query.wallet);
+  if (!wallet) {
+    return res.status(400).json({ error: 'wallet query parameter must be a valid Ethereum address' });
   }
   try {
+    await refreshClaimedFromChain(wallet);
     const claims = getClaimsForWallet(wallet);
     // Find the most recent published, unclaimed epoch
     const pending = claims
@@ -119,17 +140,18 @@ router.get('/proof', (req: Request, res: Response) => {
  * Returns all pending and published reward claims for a wallet address,
  * including the Merkle proof needed to claim on-chain.
  */
-router.get('/:wallet', validateWalletParam, (req: Request, res: Response) => {
+router.get('/:wallet', validateWalletParam, async (req: Request, res: Response) => {
   const { wallet } = req.params;
   try {
+    await refreshClaimedFromChain(wallet);
     const claims = getClaimsForWallet(wallet);
-    const totalPendingFlkc = claims
+    const totalPendingWei = claims
       .filter(c => !c.claimed && c.epochStatus === 'published')
-      .reduce((sum, c) => sum + parseFloat(c.amountFlkc), 0);
+      .reduce((sum, c) => sum + BigInt(c.amountWei), 0n);
     res.json({
       wallet,
       claims,
-      totalPendingFlkc: totalPendingFlkc.toFixed(6),
+      totalPendingFlkc: formatWei(totalPendingWei),
       escrowAddress: process.env.ESCROW_ADDRESS || null,
     });
   } catch (err: any) {
@@ -150,7 +172,8 @@ router.post('/finalise-epoch', requireAdminKey, (req: Request, res: Response) =>
       success: true,
       epoch: result.epoch,
       merkleRoot: result.merkleRoot,
-      totalFlkc: result.totalFlkc.toFixed(6),
+      totalFlkc: result.totalFlkc,
+      totalWei: result.totalWei.toString(),
       claimCount: result.claims.length,
       message: `Epoch ${epoch} finalised. Call POST /api/rewards/publish-epoch to push on-chain.`,
     });
@@ -160,9 +183,30 @@ router.post('/finalise-epoch', requireAdminKey, (req: Request, res: Response) =>
 });
 
 /**
- * POST /api/rewards/publish-epoch
- * Sends the stored Merkle root for the given epoch to the RewardEscrowV2 contract.
+ * POST /api/rewards/mark-claimed
+ * Bookkeeping for the claimed flag. Admin only, so a caller cannot hide
+ * someone else's proof. When RPC_URL and ESCROW_ADDRESS are set, GET proof
+ * and GET /:wallet also set the flag from RewardEscrowV2.isClaimed.
  */
+router.post('/mark-claimed', requireAdminKey, (req: Request, res: Response) => {
+  const { epoch, wallet } = req.body || {};
+  if (typeof epoch !== 'number' || !Number.isInteger(epoch) || epoch < 0) {
+    return res.status(400).json({ error: 'epoch must be a non-negative integer' });
+  }
+  if (!normalizeWallet(wallet)) {
+    return res.status(400).json({ error: 'wallet must be a valid Ethereum address' });
+  }
+  try {
+    const changes = markRewardClaimed(epoch, wallet);
+    if (changes === 0) {
+      return res.status(404).json({ error: 'claim not found' });
+    }
+    return res.json({ success: true, epoch, wallet: normalizeWallet(wallet), claimed: true });
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
 router.post('/publish-epoch', requireAdminKey, async (req: Request, res: Response) => {
   const { epoch } = req.body || {};
   if (typeof epoch !== 'number') {

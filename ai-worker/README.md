@@ -60,7 +60,8 @@ python3 task_generator.py \
 | Variable | Description | Default |
 |---|---|---|
 | `BACKEND_BASE_URL` | Backend coordinator URL | `http://localhost:3000` |
-| `WORKER_WALLET` | Ethereum wallet address | *(required)* |
+| `WORKER_WALLET` | Ethereum wallet address (0x and 40 hex digits) | *(required)* |
+| `WORKER_API_KEY` | Same value as the coordinator's `WORKER_API_KEY`. `worker.py` sends `Authorization: Bearer`. `flkc_worker_gui.py` sends `X-API-Key`. The coordinator accepts either header. | *(required)* |
 | `POLL_INTERVAL` | Seconds between task polls | `30` |
 | `LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING` | `INFO` |
 
@@ -82,15 +83,12 @@ Each task payload is a JSON object:
 }
 ```
 
-## Anti-Cheat
+## What the result hash is
 
-Each result includes a **SHA-256 fingerprint** that binds the task ID, configuration, and reported metrics together. The server can spot-check any result by re-running the same task and comparing hashes. Workers submitting fabricated results will produce non-matching hashes and be excluded from rewards.
+Each result includes a SHA-256 fingerprint of the task id, the configuration, and the metrics the worker itself reports. That fingerprint checks that the body was not edited in transit. It does not prove the training ran, and the coordinator does not pay it unless `ENABLE_SELF_REPORTED_REWARDS=true` on the server. That flag defaults to off. A submission can return `accepted: true` with `rewardEligible: false`. The worker keeps running either way.
 
-## Reward Model
+The on-screen "Est. FLKC" figure in the GUI is a local estimate, not a balance.
 
-Rewards are proportional to:
-- Number of valid tasks completed
-- Accuracy of results (higher accuracy = more useful contribution)
-- Training time (longer compute = more effort rewarded)
+## Reward model
 
-The exact reward formula is defined in the smart contract and can be adjusted via governance.
+FLKC is an optional thank-you for work the coordinator can verify. The planned check is BOINC science credit. It is not implemented in the worker. Do not treat a completed task as a guaranteed payout.

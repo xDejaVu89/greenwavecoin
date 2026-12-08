@@ -20,7 +20,7 @@
 #### Integer Overflow/Underflow
 - [x] **Solidity 0.8.28** - Built-in overflow protection
 - [x] **Fee calculations** - Validated bounds (transaction fee ≤ 10%, shares ≤ 100%)
-- [x] **Supply limits** - Fixed initial supply of 1,000,000 tokens
+- [ ] **Supply limits** - Fair launch is zero premine (docs/TOKENOMICS.md). The current initializer still mints 21,000,000 to the owner and must not be deployed as FolkCompute. Older 1,000,000 figures are withdrawn.
 - [x] **Delegation counts** - Bounded by `maxDelegations`
 
 #### Flash Loan Protection

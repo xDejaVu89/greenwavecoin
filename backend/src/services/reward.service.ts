@@ -1,46 +1,36 @@
 /**
  * FolkCompute — Reward Distribution Service
  * =============================================
- * Bridges the backend coordinator to the on-chain RewardEscrowV2 contract.
+ * Each epoch pays reward_eligible results that have not been paid yet, exactly once.
+ * Amounts are integer wei. A bad wallet or a broken metrics blob is skipped or
+ * clamped; it does not abort the epoch.
  *
- * Flow:
- *  1. Workers submit valid AI results → stored in the `results` table.
- *  2. At the end of each epoch (configurable interval), this service:
- *     a. Reads all valid results for the epoch from the DB.
- *     b. Calculates each worker's FLKC reward based on tasks completed + accuracy.
- *     c. Builds a Merkle tree of (index, wallet, amount) leaves.
- *     d. Stores the tree and proofs in the `reward_epochs` and `reward_claims` tables.
- *     e. Publishes the Merkle root to the RewardEscrowV2 contract on-chain.
- *  3. Workers can call GET /api/rewards/:wallet to get their proof and claim on-chain.
+ * reward_eligible is set by the submission routes. Self-reported results stay
+ * ineligible unless ENABLE_SELF_REPORTED_REWARDS=true. Rows already in the
+ * database are not backfilled.
  *
- * Reward Formula:
- *   base reward   = FLKC_PER_TASK (default: 1 FLKC per valid task)
- *   accuracy bonus = accuracy * FLKC_ACCURACY_MULTIPLIER (default: 0.5 FLKC per 100% accuracy)
- *   total = (base + bonus) * tasks_completed
+ * Formula (integer, truncation toward zero):
+ *   amountWei = FLKC_PER_TASK * tasks
+ *             + FLKC_ACCURACY_MULTIPLIER * totalAccuracyPpm / 1_000_000
+ * Accuracy is clamped to 0..1 before it is converted to parts per million.
  */
 
 import { ethers } from 'ethers';
 import { MerkleTree } from 'merkletreejs';
-import { createHash } from 'crypto';
 import { db } from '../db/database';
-
-// ---------------------------------------------------------------------------
-// Configuration (from environment variables)
-// ---------------------------------------------------------------------------
-
-const FLKC_PER_TASK = parseFloat(process.env.FLKC_PER_TASK || '1.0');
-const FLKC_ACCURACY_MULTIPLIER = parseFloat(process.env.FLKC_ACCURACY_MULTIPLIER || '0.5');
-const FLKC_DECIMALS = 18;
-
-// ---------------------------------------------------------------------------
-// Database schema for reward tracking
-// ---------------------------------------------------------------------------
+import { normalizeWallet } from '../utils/wallet';
+import {
+  ACCURACY_PPM_SCALE,
+  accuracyPpmFromMetricsJson,
+  formatWei,
+  taskRewardWei,
+} from '../utils/reward-math';
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS reward_epochs (
     epoch         INTEGER PRIMARY KEY,
     merkle_root   TEXT NOT NULL,
-    total_flkc     TEXT NOT NULL,   -- in wei (string to avoid JS bigint issues)
+    total_flkc     TEXT NOT NULL,   -- wei, decimal string
     claim_count   INTEGER NOT NULL,
     status        TEXT NOT NULL DEFAULT 'pending', -- pending | published | failed
     tx_hash       TEXT,
@@ -53,7 +43,7 @@ db.exec(`
     claim_index   INTEGER NOT NULL,
     wallet        TEXT NOT NULL,
     amount_wei    TEXT NOT NULL,
-    proof         TEXT NOT NULL,  -- JSON array of hex strings
+    proof         TEXT NOT NULL,
     claimed       INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (epoch, claim_index),
     FOREIGN KEY (epoch) REFERENCES reward_epochs(epoch)
@@ -63,13 +53,9 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_claims_epoch  ON reward_claims(epoch);
 `);
 
-// ---------------------------------------------------------------------------
-// Prepared statements
-// ---------------------------------------------------------------------------
-
 const stmts = {
   insertEpoch: db.prepare(
-    `INSERT OR IGNORE INTO reward_epochs (epoch, merkle_root, total_flkc, claim_count, status)
+    `INSERT INTO reward_epochs (epoch, merkle_root, total_flkc, claim_count, status)
      VALUES (@epoch, @merkle_root, @total_flkc, @claim_count, 'pending')`
   ),
   updateEpochPublished: db.prepare(
@@ -80,7 +66,7 @@ const stmts = {
     `UPDATE reward_epochs SET status = 'failed' WHERE epoch = @epoch`
   ),
   insertClaim: db.prepare(
-    `INSERT OR IGNORE INTO reward_claims
+    `INSERT INTO reward_claims
        (epoch, claim_index, wallet, amount_wei, proof)
      VALUES (@epoch, @claim_index, @wallet, @amount_wei, @proof)`
   ),
@@ -101,34 +87,39 @@ const stmts = {
   markClaimed: db.prepare(
     `UPDATE reward_claims SET claimed = 1 WHERE epoch = ? AND LOWER(wallet) = LOWER(?)`
   ),
+  markResultPaid: db.prepare(
+    `UPDATE results SET reward_epoch = ?, rewarded_at = unixepoch()
+     WHERE rowid = ? AND reward_epoch IS NULL`
+  ),
 };
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
 
 export interface WorkerReward {
   wallet: string;
   tasksCompleted: number;
-  totalAccuracy: number;
-  amountFlkc: number;
+  totalAccuracyPpm: bigint;
   amountWei: bigint;
+  /** Display only. Payouts use amountWei. */
+  amountFlkc: string;
+  rowIds: number[];
 }
 
 export interface EpochResult {
   epoch: number;
   merkleRoot: string;
-  totalFlkc: number;
+  totalWei: bigint;
+  /** Display only. The stored epoch total is totalWei. */
+  totalFlkc: string;
   claims: WorkerReward[];
-  txHash?: string;
 }
 
-// ---------------------------------------------------------------------------
-// Merkle leaf hashing (must match RewardEscrowV2.sol)
-// ---------------------------------------------------------------------------
+interface UnpaidRow {
+  rowid: number;
+  id: string;
+  worker: string;
+  metrics: string | null;
+}
 
 function hashLeaf(index: number, wallet: string, amountWei: bigint): Buffer {
-  // keccak256(abi.encodePacked(index, account, amount))
   const encoded = ethers.solidityPacked(
     ['uint256', 'address', 'uint256'],
     [index, wallet, amountWei]
@@ -136,26 +127,13 @@ function hashLeaf(index: number, wallet: string, amountWei: bigint): Buffer {
   return Buffer.from(ethers.keccak256(encoded).slice(2), 'hex');
 }
 
-// ---------------------------------------------------------------------------
-// Core reward calculation
-// ---------------------------------------------------------------------------
-
-/**
- * Calculate FLKC rewards for all workers based on their valid results.
- * Optionally filter to results within a specific epoch window.
- */
-export function calculateRewards(
-  sinceTimestamp?: number,
-  untilTimestamp?: number
-): WorkerReward[] {
-  // Query valid results from the DB
+function loadUnpaidRows(sinceTimestamp?: number, untilTimestamp?: number): UnpaidRow[] {
   let query = `
-    SELECT worker, metrics, config
+    SELECT rowid, id, worker, metrics
     FROM results
-    WHERE valid_signature = 1
+    WHERE reward_eligible = 1 AND reward_epoch IS NULL
   `;
-  const params: any[] = [];
-
+  const params: number[] = [];
   if (sinceTimestamp) {
     query += ` AND received_at >= ?`;
     params.push(Math.floor(sinceTimestamp / 1000));
@@ -164,56 +142,81 @@ export function calculateRewards(
     query += ` AND received_at < ?`;
     params.push(Math.floor(untilTimestamp / 1000));
   }
+  query += ` ORDER BY received_at ASC, rowid ASC`;
+  return db.prepare(query).all(...params) as UnpaidRow[];
+}
 
-  const rows = db.prepare(query).all(...params) as any[];
-
-  // Aggregate per wallet
-  const workerMap = new Map<string, { tasks: number; totalAccuracy: number }>();
+/**
+ * Unpaid, reward-eligible credit, deduped per task id + checksum wallet.
+ * Invalid wallets are omitted. Malformed metrics count as accuracy 0.
+ * This function does not mark rows paid.
+ */
+export function calculateRewards(
+  sinceTimestamp?: number,
+  untilTimestamp?: number
+): WorkerReward[] {
+  const rows = loadUnpaidRows(sinceTimestamp, untilTimestamp);
+  const buckets = new Map<string, {
+    wallet: string;
+    tasks: number;
+    totalPpm: bigint;
+    rowIds: number[];
+    seenTasks: Set<string>;
+  }>();
+  let skippedWallets = 0;
 
   for (const row of rows) {
-    const wallet = (row.worker || '').toLowerCase();
-    if (!wallet || !wallet.startsWith('0x')) continue;
-
-    const metrics = row.metrics ? JSON.parse(row.metrics) : {};
-    const accuracy = typeof metrics.accuracy === 'number' ? metrics.accuracy : 0;
-
-    if (!workerMap.has(wallet)) {
-      workerMap.set(wallet, { tasks: 0, totalAccuracy: 0 });
+    const wallet = normalizeWallet(row.worker);
+    if (!wallet) {
+      skippedWallets += 1;
+      continue;
     }
-    const entry = workerMap.get(wallet)!;
-    entry.tasks += 1;
-    entry.totalAccuracy += accuracy;
+    let bucket = buckets.get(wallet);
+    if (!bucket) {
+      bucket = { wallet, tasks: 0, totalPpm: 0n, rowIds: [], seenTasks: new Set() };
+      buckets.set(wallet, bucket);
+    }
+    bucket.rowIds.push(row.rowid);
+    const taskKey = String(row.id);
+    if (bucket.seenTasks.has(taskKey)) continue;
+    bucket.seenTasks.add(taskKey);
+    bucket.tasks += 1;
+    bucket.totalPpm += accuracyPpmFromMetricsJson(row.metrics);
+    if (bucket.totalPpm > ACCURACY_PPM_SCALE * BigInt(bucket.tasks)) {
+      bucket.totalPpm = ACCURACY_PPM_SCALE * BigInt(bucket.tasks);
+    }
   }
 
-  // Convert to reward array
-  const rewards: WorkerReward[] = [];
-  for (const [wallet, stats] of workerMap.entries()) {
-    const avgAccuracy = stats.tasks > 0 ? stats.totalAccuracy / stats.tasks : 0;
-    const amountFlkc = (FLKC_PER_TASK + avgAccuracy * FLKC_ACCURACY_MULTIPLIER) * stats.tasks;
-    const amountWei = BigInt(Math.floor(amountFlkc * 10 ** FLKC_DECIMALS));
+  if (skippedWallets > 0) {
+    console.warn(`[REWARD] Skipped ${skippedWallets} unpaid row(s) with wallets that are not valid addresses`);
+  }
 
+  const rewards: WorkerReward[] = [];
+  for (const bucket of buckets.values()) {
+    const amountWei = taskRewardWei(bucket.tasks, bucket.totalPpm);
     rewards.push({
-      wallet,
-      tasksCompleted: stats.tasks,
-      totalAccuracy: stats.totalAccuracy,
-      amountFlkc: Math.round(amountFlkc * 1e6) / 1e6,
+      wallet: bucket.wallet,
+      tasksCompleted: bucket.tasks,
+      totalAccuracyPpm: bucket.totalPpm,
       amountWei,
+      amountFlkc: formatWei(amountWei),
+      rowIds: bucket.rowIds,
     });
   }
 
-  return rewards.sort((a, b) => b.amountFlkc - a.amountFlkc);
+  rewards.sort((a, b) => {
+    if (a.amountWei === b.amountWei) return a.wallet.localeCompare(b.wallet);
+    return a.amountWei > b.amountWei ? -1 : 1;
+  });
+  return rewards;
 }
-
-// ---------------------------------------------------------------------------
-// Merkle tree builder
-// ---------------------------------------------------------------------------
 
 export function buildMerkleTree(rewards: WorkerReward[]): {
   tree: MerkleTree;
   root: string;
   leaves: Buffer[];
 } {
-  const leaves = rewards.map((r, i) => hashLeaf(i, r.wallet, r.amountWei));
+  const leaves = rewards.map((reward, index) => hashLeaf(index, reward.wallet, reward.amountWei));
   const tree = new MerkleTree(leaves, (data: Buffer) =>
     Buffer.from(ethers.keccak256(data).slice(2), 'hex'), { sort: true }
   );
@@ -221,35 +224,29 @@ export function buildMerkleTree(rewards: WorkerReward[]): {
   return { tree, root, leaves };
 }
 
-// ---------------------------------------------------------------------------
-// Epoch management
-// ---------------------------------------------------------------------------
-
 /**
- * Finalise an epoch: calculate rewards, build Merkle tree, store in DB.
- * Returns the epoch data ready for on-chain publishing.
+ * Finalise an epoch inside one transaction: read unpaid credit, store the tree,
+ * then set reward_epoch on every row that was included (including case-duplicates).
  */
 export function finaliseEpoch(
   epoch: number,
   sinceTimestamp?: number,
   untilTimestamp?: number
 ): EpochResult {
-  const existing = stmts.getEpoch.get(epoch) as any;
-  if (existing) {
-    throw new Error(`Epoch ${epoch} already exists with status: ${existing.status}`);
-  }
-
-  const rewards = calculateRewards(sinceTimestamp, untilTimestamp);
-  if (rewards.length === 0) {
-    throw new Error('No valid results to reward in this epoch');
-  }
-
-  const { tree, root, leaves } = buildMerkleTree(rewards);
-  const totalFlkc = rewards.reduce((sum, r) => sum + r.amountFlkc, 0);
-  const totalWei = rewards.reduce((sum, r) => sum + r.amountWei, 0n);
-
-  // Store epoch and all claims in DB (atomic transaction)
   const insertAll = db.transaction(() => {
+    const existing = stmts.getEpoch.get(epoch) as { status?: string } | undefined;
+    if (existing) {
+      throw new Error(`Epoch ${epoch} already exists with status: ${existing.status}`);
+    }
+
+    const rewards = calculateRewards(sinceTimestamp, untilTimestamp);
+    if (rewards.length === 0) {
+      throw new Error('No valid results to reward in this epoch');
+    }
+
+    const { tree, root, leaves } = buildMerkleTree(rewards);
+    const totalWei = rewards.reduce((sum, reward) => sum + reward.amountWei, 0n);
+
     stmts.insertEpoch.run({
       epoch,
       merkle_root: root,
@@ -258,8 +255,7 @@ export function finaliseEpoch(
     });
 
     rewards.forEach((reward, index) => {
-      const leaf = leaves[index];
-      const proof = tree.getHexProof(leaf);
+      const proof = tree.getHexProof(leaves[index]);
       stmts.insertClaim.run({
         epoch,
         claim_index: index,
@@ -267,22 +263,23 @@ export function finaliseEpoch(
         amount_wei: reward.amountWei.toString(),
         proof: JSON.stringify(proof),
       });
+      for (const rowId of reward.rowIds) {
+        stmts.markResultPaid.run(epoch, rowId);
+      }
     });
+
+    return {
+      epoch,
+      merkleRoot: root,
+      totalWei,
+      totalFlkc: formatWei(totalWei),
+      claims: rewards,
+    };
   });
 
-  insertAll();
-
-  return {
-    epoch,
-    merkleRoot: root,
-    totalFlkc,
-    claims: rewards,
-  };
+  return insertAll();
 }
 
-/**
- * Mark an epoch as published after the on-chain transaction confirms.
- */
 export function markEpochPublished(epoch: number, txHash: string): void {
   stmts.updateEpochPublished.run({ epoch, tx_hash: txHash });
 }
@@ -292,16 +289,26 @@ export function markEpochFailed(epoch: number): void {
 }
 
 /**
- * Get reward claims for a specific wallet address.
+ * Record that a wallet's claim for an epoch has been claimed.
+ * Returns the number of rows updated (0 when the claim does not exist).
  */
+export function markRewardClaimed(epoch: number, wallet: string): number {
+  const normalized = normalizeWallet(wallet);
+  if (!normalized) {
+    throw new Error('wallet must be a valid Ethereum address');
+  }
+  const info = stmts.markClaimed.run(epoch, normalized);
+  return info.changes;
+}
+
 export function getClaimsForWallet(wallet: string) {
   const rows = stmts.getClaimsByWallet.all(wallet) as any[];
   return rows.map(row => ({
     epoch: row.epoch,
     index: row.claim_index,
     wallet: row.wallet,
-    amountWei: row.amount_wei,
-    amountFlkc: (Number(BigInt(row.amount_wei)) / 10 ** FLKC_DECIMALS).toFixed(6),
+    amountWei: row.amount_wei as string,
+    amountFlkc: formatWei(BigInt(row.amount_wei)),
     proof: JSON.parse(row.proof),
     claimed: row.claimed === 1,
     epochStatus: row.epoch_status,
@@ -310,10 +317,7 @@ export function getClaimsForWallet(wallet: string) {
   }));
 }
 
-/**
- * Get the next epoch number to use.
- */
 export function getNextEpoch(): number {
-  const row = stmts.getLatestEpoch.get() as any;
+  const row = stmts.getLatestEpoch.get() as { max_epoch?: number | null } | undefined;
   return (row?.max_epoch ?? -1) + 1;
 }

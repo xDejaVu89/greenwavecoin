@@ -4,23 +4,20 @@
 This document defines the initial model for distributing FLKC tokens as rewards for compute contributions (e.g., Folding@home-style work) via the RewardEscrow contract and backend system.
 
 ## 1. Reward Pool Allocation
-- **Source:** Rewards are distributed from a dedicated pool funded by the project or community (not from inflation).
-- **Initial Pool:** e.g., 1,000,000 FLKC (configurable, can be topped up by governance or treasury).
-- **Max Daily Emission:** e.g., 2,000 FLKC/day (configurable cap to control distribution rate).
+- **Source:** FLKC is an optional thank-you for verified work. There is no premine, no founder allocation, and no liquidity pool. See `docs/TOKENOMICS.md`.
+- **Initial pool:** none. Do not fund a launch from a 1,000,000 or 21,000,000 mint.
+- **Eligibility:** an epoch pays only rows with `reward_eligible = 1` and `reward_epoch IS NULL`, once. Self-reported results and Folding@home username links are not eligible unless the operator sets `ENABLE_SELF_REPORTED_REWARDS` or `ENABLE_FAH_REWARDS`. Both default off. BOINC credit verification is the planned replacement and is not built yet.
 
 ## 2. Epochs & Claim Cadence
-- **Epoch Length:** 24 hours (1 day) per reward epoch.
-- **Merkle Root Publishing:** At the end of each epoch, the backend publishes a Merkle root of all valid claims for that period.
-- **Claim Window:** Claims for each epoch are open for 30 days after root publication.
+- **Epoch length:** 24 hours by default (`EPOCH_INTERVAL_HOURS`).
+- **What is included:** unpaid `reward_eligible` rows only. Publishing a root does not scan the whole history again.
+- **Claim record:** `reward_claims.claimed` starts at 0. An admin `POST /api/rewards/mark-claimed` sets it. If `RPC_URL` and `ESCROW_ADDRESS` are set, reads also copy `isClaimed` from the escrow.
 
 ## 3. Reward Calculation
-- **Task Validation:** Each compute task is redundantly validated by multiple clients.
-- **Reward Formula:**
-  - Each valid result = X points (weighting possible by task difficulty).
-  - User's share = (user points / total points) * epoch reward pool.
-- **Anti-Cheat:**
-  - Minimum FLKC stake required to claim (e.g., 100 FLKC, staked in a separate contract).
-  - Backend checks for duplicate/invalid submissions and slashing for fraud.
+- **Formula (integer wei):** `FLKC_PER_TASK * tasks + FLKC_ACCURACY_MULTIPLIER * accuracyPpm / 1_000_000`.
+- **Accuracy:** clamped to 0..1. A value such as `1e9` cannot increase the payout.
+- **Wallets:** EIP-55 checksum at insert. The same task and wallet count once.
+- **Not proof of work:** a SHA-256 over worker-supplied fields, or a public Folding@home username, does not make a row eligible.
 
 ## 4. Merkle Claim Flow
 - **Backend:** Aggregates results, computes rewards, builds Merkle tree, uploads root to RewardEscrow.

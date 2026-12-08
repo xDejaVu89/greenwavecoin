@@ -11,7 +11,19 @@
  *   X-API-Key: <key>
  */
 
+import { createHash, timingSafeEqual } from 'crypto';
 import { Request, Response, NextFunction } from 'express';
+
+/**
+ * Compare two secrets without short-circuiting on the first differing byte.
+ * Both sides are hashed to a fixed 32-byte digest first so a length mismatch
+ * cannot skip the comparison or leak the expected length through timingSafeEqual.
+ */
+export function secretsMatch(provided: string, expected: string): boolean {
+  const providedDigest = createHash('sha256').update(provided, 'utf8').digest();
+  const expectedDigest = createHash('sha256').update(expected, 'utf8').digest();
+  return timingSafeEqual(providedDigest, expectedDigest);
+}
 
 function configuredKey(name: 'ADMIN_API_KEY' | 'WORKER_API_KEY'): string | null {
   const value = process.env[name];
@@ -60,7 +72,7 @@ export function requireAdminKey(req: Request, res: Response, next: NextFunction)
     return reject(res, 'Unauthorized: ADMIN_API_KEY is not configured');
   }
   const provided = extractBearer(req);
-  if (!provided || provided !== adminKey) {
+  if (!provided || !secretsMatch(provided, adminKey)) {
     return reject(res, 'Unauthorized: invalid or missing API key');
   }
   next();
@@ -76,7 +88,7 @@ export function requireWorkerKey(req: Request, res: Response, next: NextFunction
     return reject(res, 'Unauthorized: WORKER_API_KEY is not configured');
   }
   const provided = extractBearer(req);
-  if (!provided || provided !== workerKey) {
+  if (!provided || !secretsMatch(provided, workerKey)) {
     return reject(res, 'Unauthorized: invalid or missing worker API key');
   }
   next();
