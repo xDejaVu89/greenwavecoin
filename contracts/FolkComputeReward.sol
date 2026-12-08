@@ -48,6 +48,8 @@ contract FolkComputeReward is ERC20, ERC20Burnable, ERC20Permit {
         emissionStart = block.timestamp;
     }
 
+    // `%` below is the offset inside the current halving era, not a random source.
+    // slither-disable-start weak-prng
     /**
      * @notice Supply that the schedule has unlocked by `timestamp`
      * @dev Era `n` (0-based) unlocks `MAX_SUPPLY / 2^(n+1)`. At the start of era `n` the unlocked
@@ -68,6 +70,7 @@ contract FolkComputeReward is ERC20, ERC20Burnable, ERC20Permit {
         unlocked = already + ((eraBudget * elapsedInEra) / HALVING_PERIOD);
         if (unlocked > MAX_SUPPLY) return MAX_SUPPLY;
     }
+    // slither-disable-end weak-prng
 
     /**
      * @notice Mint `amount` to `to` if the caller is the minter and the schedule allows it

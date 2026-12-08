@@ -122,6 +122,8 @@ contract FolkComputeStaking is
         emit TimelockEnabled(timelock);
     }
 
+    // startTime stays 0 until the first stake. That sentinel is not a balance check.
+    // slither-disable-start incorrect-equality
     /**
      * @notice Stake tokens in the contract to earn rewards
      * @dev Updates existing rewards before adding new stake
@@ -149,6 +151,7 @@ contract FolkComputeStaking is
 
         emit Staked(msg.sender, amount);
     }
+    // slither-disable-end incorrect-equality
 
     /**
      * @notice Unstake tokens and pay any rewards the pool can currently cover
@@ -302,6 +305,8 @@ contract FolkComputeStaking is
         emit RewardsHarvested(surplus);
     }
 
+    // `== 0` asks whether this user or the pool has nothing to pay. It is not a balance target.
+    // slither-disable-start incorrect-equality
     /**
      * @dev Account a reward payout. When `requirePayment` is false, a zero reward or an
      *      empty pool pays nothing instead of reverting. A short pool pays what it has
@@ -325,4 +330,5 @@ contract FolkComputeStaking is
         rewardPool -= payout;
         emit RewardClaimed(msg.sender, payout);
     }
+    // slither-disable-end incorrect-equality
 }

@@ -113,6 +113,9 @@ jobs:
       # --fail-medium fails on medium and high. Informational, optimization, and low
       # findings stay in the log and do not fail the build. Do not also pass
       # --fail-high; current Slither rejects that combination.
+      # Three false positives are suppressed next to the code, not by dropping
+      # a detector: weak-prng on the halving-era modulo, and incorrect-equality
+      # on the empty-stake and empty-reward sentinels.
       - name: Run Slither
         run: |
           slither . \
