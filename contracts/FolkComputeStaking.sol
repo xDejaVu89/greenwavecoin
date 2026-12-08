@@ -33,6 +33,7 @@ contract FolkComputeStaking is
     error NoStakeToWithdraw();
     error NoRewardsToClaim();
     error InsufficientRewardPool();
+    error UnauthorizedPause();
 
     /// @notice The FolkCompute token contract
     IERC20Upgradeable public token;
@@ -59,6 +60,10 @@ contract FolkComputeStaking is
     /// @notice Reward pool balance
     uint256 public rewardPool;
 
+    /// @notice Guardian that may pause immediately. Unpause stays with the owner.
+    /// @dev Appended for upgrade safety. Do not insert this above existing variables.
+    address public emergencyPauser;
+
     event Staked(address indexed user, uint256 amount);
     event Unstaked(address indexed user, uint256 amount);
     event RewardClaimed(address indexed user, uint256 amount);
@@ -66,6 +71,8 @@ contract FolkComputeStaking is
     event EmergencyWithdrawn(address indexed user, uint256 amount);
     event TimelockEnabled(address indexed timelock);
     event Initialized(address indexed token, uint256 rewardRate, uint256 minimumStakingPeriod);
+    event RewardsHarvested(uint256 amount);
+    event EmergencyPauserUpdated(address indexed pauser);
 
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
@@ -122,7 +129,8 @@ contract FolkComputeStaking is
      */
     function stake(uint256 amount) external whenNotPaused nonReentrant {
         if (amount == 0) revert InvalidAmount();
-        
+
+        _harvestRewards();
         // Update existing rewards before adding new stake
         _updateRewards(msg.sender);
 
@@ -143,11 +151,11 @@ contract FolkComputeStaking is
     }
 
     /**
-     * @dev Unstake tokens and claim rewards
-     * @param amount Amount of tokens to unstake
-    /**
-     * @notice Unstake tokens and claim accumulated rewards
-     * @dev Enforces minimum staking period before allowing unstake
+     * @notice Unstake tokens and pay any rewards the pool can currently cover
+     * @dev Principal is always returned once the minimum period has elapsed. A zero
+     *      reward or a short reward pool does not revert, so it cannot trap the stake.
+     *      Rewards the pool cannot cover stay in `accumulatedRewards` and can be
+     *      claimed later via {claimRewards}.
      * @param amount Amount of tokens to unstake
      */
     function unstake(uint256 amount) external nonReentrant {
@@ -155,16 +163,14 @@ contract FolkComputeStaking is
         if (amount == 0 || amount > userStake.amount) revert InvalidAmount();
         if (block.timestamp < userStake.startTime + minimumStakingPeriod) revert MinimumPeriodNotMet();
 
-        // Update and claim rewards
+        _harvestRewards();
         _updateRewards(msg.sender);
-        _claimRewards();
 
-        // Update stake
         userStake.amount -= amount;
         totalStaked -= amount;
+        uint256 payout = _takeRewards(false);
 
-        // Transfer tokens back to user
-        token.safeTransfer(msg.sender, amount);
+        token.safeTransfer(msg.sender, amount + payout);
 
         emit Unstaked(msg.sender, amount);
     }
@@ -174,8 +180,10 @@ contract FolkComputeStaking is
      * @dev Transfers rewards from the reward pool to the caller
      */
     function claimRewards() external nonReentrant {
+        _harvestRewards();
         _updateRewards(msg.sender);
-        _claimRewards();
+        uint256 payout = _takeRewards(true);
+        token.safeTransfer(msg.sender, payout);
     }
 
     /**
@@ -202,8 +210,29 @@ contract FolkComputeStaking is
      * @param amount Amount of tokens to add to the reward pool
      */
     function addToRewardPool(uint256 amount) external nonReentrant {
+        _harvestRewards();
         rewardPool += amount;
         token.safeTransferFrom(msg.sender, address(this), amount);
+    }
+
+    /**
+     * @notice Credit tokens that arrived outside {addToRewardPool} to the reward pool
+     * @dev Transfer-fee shares are sent straight to this contract and are otherwise
+     *      stranded, because `rewardPool` only moved when someone called {addToRewardPool}.
+     *      Anyone may harvest. The credit is the surplus of the token balance over
+     *      `totalStaked + rewardPool`, so it cannot mint a claim on principal.
+     */
+    function harvestRewards() external {
+        _harvestRewards();
+    }
+
+    /**
+     * @notice Sets the guardian allowed to pause without waiting for the owner timelock
+     * @param pauser Guardian address, or the zero address to disable the fast pause
+     */
+    function setEmergencyPauser(address pauser) external onlyOwner {
+        emergencyPauser = pauser;
+        emit EmergencyPauserUpdated(pauser);
     }
 
     /**
@@ -217,10 +246,14 @@ contract FolkComputeStaking is
     }
 
     /**
-     * @notice Pause staking and unstaking operations
-     * @dev Only callable by owner (timelock after enableTimelock)
+     * @notice Pause staking. The owner or the emergency pauser may call this.
+     * @dev After `enableTimelock` the owner is the timelock, so that path waits.
+     *      The emergency pauser does not.
      */
-    function pause() external onlyOwner {
+    function pause() external {
+        if (msg.sender != owner() && (emergencyPauser == address(0) || msg.sender != emergencyPauser)) {
+            revert UnauthorizedPause();
+        }
         _pause();
     }
 
@@ -258,18 +291,38 @@ contract FolkComputeStaking is
     }
 
     /**
-     * @dev Internal function to transfer accumulated rewards
+     * @dev Move surplus tokens (fee shares and direct transfers) into the reward pool.
      */
-    function _claimRewards() internal {
+    function _harvestRewards() internal {
+        uint256 balance = token.balanceOf(address(this));
+        uint256 accounted = totalStaked + rewardPool;
+        if (balance <= accounted) return;
+        uint256 surplus = balance - accounted;
+        rewardPool += surplus;
+        emit RewardsHarvested(surplus);
+    }
+
+    /**
+     * @dev Account a reward payout. When `requirePayment` is false, a zero reward or an
+     *      empty pool pays nothing instead of reverting. A short pool pays what it has
+     *      and leaves the remainder accounted. Does not transfer tokens.
+     * @param requirePayment True for {claimRewards}, false for {unstake}
+     * @return payout Amount the caller should transfer to the user
+     */
+    function _takeRewards(bool requirePayment) internal returns (uint256 payout) {
         Stake storage userStake = stakes[msg.sender];
         uint256 rewards = userStake.accumulatedRewards;
-        if (rewards == 0) revert NoRewardsToClaim();
-        if (rewards > rewardPool) revert InsufficientRewardPool();
-
-        userStake.accumulatedRewards = 0;
-        rewardPool -= rewards;
-        token.safeTransfer(msg.sender, rewards);
-
-        emit RewardClaimed(msg.sender, rewards);
+        if (rewards == 0) {
+            if (requirePayment) revert NoRewardsToClaim();
+            return 0;
+        }
+        if (rewardPool == 0) {
+            if (requirePayment) revert InsufficientRewardPool();
+            return 0;
+        }
+        payout = rewards > rewardPool ? rewardPool : rewards;
+        userStake.accumulatedRewards = rewards - payout;
+        rewardPool -= payout;
+        emit RewardClaimed(msg.sender, payout);
     }
 }
