@@ -7,13 +7,19 @@ distribute rewards on-chain at the end of each epoch.
 
 ## How It Works
 
-1. Workers complete NAS tasks and submit results to the coordinator.
+1. Workers submit results. By default those results are stored and are not paid.
+   Self-reported accuracy and Folding@home usernames are not proof of work.
+   `ENABLE_SELF_REPORTED_REWARDS` and `ENABLE_FAH_REWARDS` default off.
+   BOINC credit verification is the planned replacement and is not built yet.
 2. Every 24 hours (configurable), the coordinator:
-   - Reads all valid task results from the database
-   - Calculates each worker's FLKC reward proportional to tasks completed + accuracy
-   - Builds a Merkle tree of all (index, wallet, amount) tuples
-   - Calls `setMerkleRoot(epoch, root, total)` on the `RewardEscrowV2` contract
-3. Workers visit `/claim` on the website, connect MetaMask, and claim their FLKC.
+   - Reads reward-eligible results that have not been included in an earlier epoch
+   - Calculates each wallet's FLKC in integer wei (accuracy is clamped to 0..1)
+   - Marks those rows with `reward_epoch` so a later epoch cannot pay them again
+   - Builds a Merkle tree of `(index, wallet, amount)` leaves
+   - Calls `setMerkleRoot(epoch, root, total)` on `RewardEscrowV2` when chain env is set
+3. A wallet can fetch a proof and claim on-chain. `POST /api/rewards/mark-claimed`
+   (admin key) records the claim in SQLite. When `RPC_URL` and `ESCROW_ADDRESS`
+   are set, proof reads also sync the on-chain claimed bit.
 
 ---
 
@@ -38,8 +44,16 @@ ESCROW_ADDRESS=0xYOUR_REWARD_ESCROW_V2_ADDRESS
 # How often to run an epoch (in hours). Default is 24.
 EPOCH_INTERVAL_HOURS=24
 
-# Admin API key — used to protect the /finalise-epoch and /publish-epoch endpoints
+# Admin API key — finalise-epoch, publish-epoch, mark-claimed, rebuild-tree
 ADMIN_API_KEY=choose_a_strong_random_key_here
+
+# Worker API key. worker.py sends Authorization: Bearer. The GUI sends X-API-Key.
+# The coordinator accepts either header. Comparison is constant-time.
+WORKER_API_KEY=choose_a_different_strong_random_key_here
+
+# Leave false until BOINC credit verification exists.
+ENABLE_SELF_REPORTED_REWARDS=false
+ENABLE_FAH_REWARDS=false
 ```
 
 ---
@@ -74,8 +88,11 @@ SSH into your coordinator server and add the env vars:
 ssh root@206.81.5.13
 cd /home/ubuntu/folkcompute/backend
 nano .env
-# Add RPC_URL, TREASURY_PRIVATE_KEY, ESCROW_ADDRESS, EPOCH_INTERVAL_HOURS, ADMIN_API_KEY
-pm2 restart coordinator
+# Add RPC_URL, TREASURY_PRIVATE_KEY, ESCROW_ADDRESS, EPOCH_INTERVAL_HOURS,
+# ADMIN_API_KEY, and WORKER_API_KEY. Confirm the process name before restarting:
+#   pm2 ls
+# The name in ecosystem.config.js is flkc-coordinator. A live host may differ.
+# pm2 restart <name-from-pm2-ls>
 ```
 
 ---
@@ -85,7 +102,7 @@ pm2 restart coordinator
 Once the coordinator is running with the env vars set, check the chain status:
 
 ```bash
-curl -H "X-Admin-Key: YOUR_ADMIN_API_KEY" \
+curl -H "X-API-Key: YOUR_ADMIN_API_KEY" \
   https://206.81.5.13.nip.io/api/rewards/chain-status
 ```
 

@@ -1,8 +1,8 @@
 # FolkCompute - Complete Project Inventory
 
 **Version**: 1.0.0  
-**Status**: Code inventory only. FolkCompute is not deployed. Older production-ready claims are archived under legacy/gwc.  
-**Last Updated**: December 2024
+**Status**: Stale inventory, not a launch claim. FolkCompute is not deployed and is not production-ready. The launch policy is a fair launch: zero premine, no founder share, no liquidity, and no price promotion. FLKC is an optional thank-you for verified compute only. Sections below that still say "production-ready", quote a test count, or list a market cap are leftover notes. Do not follow them. Archived GreenWaveCoin write-ups live in `legacy/gwc`.  
+**Last Updated**: December 2026
 
 ---
 
@@ -93,45 +93,20 @@ scripts/
 
 ---
 
-## Documentation (18 files)
+## Documentation
 
-### Root Level
-```
-├── README.md - Project overview and quick start
-├── LAUNCH_READY.md - Production readiness summary **NEW**
-├── FINAL_REVIEW.md - Comprehensive project status
-└── NOTICE - Third-party license attributions **NEW**
-```
+Current docs live in `docs/`. See `docs/README.md` for the list and for the fair-launch policy. `docs/TOKENOMICS.md` is the token policy.
 
-### User Documentation
-```
-docs/
-├── README.md - Documentation index
-├── DEPLOYMENT.md - Deployment guide
-├── DEPLOYMENT_CHECKLIST.md - Pre-deployment checklist
-└── BUG_BOUNTY.md - Bug bounty program **NEW**
-```
+These paths were listed here before and do not exist as FolkCompute docs. They are not missing files to recreate:
 
-### Developer Documentation
-```
-docs/
-├── SECURITY.md - Security overview
-├── SECURITY_CHECKLIST.md - 100+ point security review
-├── UPGRADE_GUIDE.md - UUPS upgrade procedures
-├── UPGRADES.md - Legacy upgrade docs
-└── AUDIT_REQUEST.md - Audit preparation
-```
+- `LAUNCH_READY.md` and `FINAL_REVIEW.md` at the repo root
+- `docs/BUG_BOUNTY.md`
+- `docs/MULTISIG_SETUP.md`
+- `docs/PRODUCTION_READY_SUMMARY.md`
 
-### Operations Documentation
-```
-docs/
-├── MULTISIG_SETUP.md - Gnosis Safe setup **NEW**
-├── OPERATIONS_RUNBOOK.md - Production operations **NEW**
-└── PRODUCTION_READY_SUMMARY.md - Deployment specs
-```
+Historical copies, where any exist, are under `legacy/gwc/docs/` and describe GreenWaveCoin (LEGACY_GWC). `NOTICE` at the repo root is a third-party licence file, not a launch announcement.
 
-**Total Pages**: ~150 pages of documentation  
-**Completeness**: All features documented
+There is no funded bug bounty, no deployed multisig, and no external audit on record.
 
 ---
 
@@ -396,20 +371,15 @@ docs/
 
 ## Conclusion
 
-**FolkCompute is production-ready.**
+FolkCompute is not production-ready and is not cleared for a mainnet launch.
 
-- ✅ All critical security issues resolved
-- ✅ Comprehensive test coverage (59 tests, 100% passing)
-- ✅ Advanced operational tooling
-- ✅ Institutional-grade documentation
-- ✅ Multi-sig governance setup
-- ✅ Bug bounty program prepared
-- ✅ Legal compliance complete
-
-**The project is ready for mainnet launch.**
+- The token policy is a fair launch: zero premine, no founder share, no liquidity, and no price promotion. See `docs/TOKENOMICS.md`.
+- `initialize` in `contracts/FolkCompute.sol` still mints 21,000,000 tokens to the owner. That mint is not the policy. Do not deploy it as FolkCompute.
+- The coordinator pays only unpaid reward-eligible rows, and the Folding@home and self-reported reward paths default to off until real BOINC credit verification exists.
+- There is no deployed multisig, no funded bug bounty, and no external audit on record.
 
 ---
 
-**Prepared**: December 2024  
+**Inventory revised**: December 2026  
 **Version**: 1.0.0  
-**Status**: ✅ LAUNCH READY
+**Status**: Not launched. Not production-ready.

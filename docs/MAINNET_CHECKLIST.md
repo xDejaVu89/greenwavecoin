@@ -181,7 +181,7 @@ npx hardhat run scripts/deploy-production.ts --network mainnet
 - [ ] **Manual Verification Checks**
   - [ ] Token name: "FolkCompute"
   - [ ] Token symbol: "FLKC"
-  - [ ] Total supply: 1,000,000 tokens
+  - [ ] Supply matches the fair-launch policy in docs/TOKENOMICS.md (zero premine). Do not check for 1,000,000 or 21,000,000.
   - [ ] Owner: Timelock address
   - [ ] Staking contract set correctly
   - [ ] Treasury address correct

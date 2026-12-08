@@ -3,6 +3,9 @@ import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
 import { fahVerificationDb } from '../models/fahVerification.db';
 import { merkleTreeManager } from '../services/merkle.manager';
+import { requireAdminKey } from '../middleware/auth';
+import { fahRewardsEnabled, FAH_REWARDS_DISABLED_ERROR } from '../utils/flags';
+import { normalizeWallet } from '../utils/wallet';
 
 const router = Router();
 
@@ -18,24 +21,23 @@ interface FAHVerificationRequest {
   walletAddress: string;
 }
 
-interface FAHVerificationResponse {
-  success: boolean;
-  username: string;
-  totalCredits: number;
-  workUnits: number;
-  rewardAmount: string;
-  lastUpdated: string;
-  error?: string;
-}
-
 router.post('/verify-workunit', async (req: Request, res: Response) => {
+  if (!fahRewardsEnabled()) {
+    return res.status(403).json({
+      success: false,
+      rewardsEnabled: false,
+      error: FAH_REWARDS_DISABLED_ERROR,
+    });
+  }
+
   try {
     const { username, walletAddress }: FAHVerificationRequest = req.body;
+    const wallet = normalizeWallet(walletAddress);
 
-    if (!username || !walletAddress) {
+    if (!username || !wallet) {
       return res.status(400).json({
         success: false,
-        error: 'Username and wallet address are required'
+        error: 'Username and a valid Ethereum address are required'
       });
     }
 
@@ -60,12 +62,12 @@ router.post('/verify-workunit', async (req: Request, res: Response) => {
     const totalCredits = userData.score || 0;
     const workUnits = userData.wus || 0;
 
-    let existingVerification = fahVerificationDb.findByWalletAndUsername(
-      walletAddress,
+    const existingVerification = fahVerificationDb.findByWalletAndUsername(
+      wallet,
       username
     );
 
-    let lastClaimedCredits = existingVerification?.lastClaimedCredits || 0;
+    const lastClaimedCredits = existingVerification?.lastClaimedCredits || 0;
     let claimableCredits = totalCredits - lastClaimedCredits;
     
     // Cap rewards at 50 FLKC for testing (50,000 credits)
@@ -78,7 +80,7 @@ router.post('/verify-workunit', async (req: Request, res: Response) => {
 
     fahVerificationDb.save({
       id: existingVerification?.id || uuidv4(),
-      walletAddress,
+      walletAddress: wallet,
       fahUsername: userData.name,
       totalCredits,
       workUnits,
@@ -101,11 +103,13 @@ router.post('/verify-workunit', async (req: Request, res: Response) => {
     
     return res.json({
       success: true,
+      rewardsEnabled: true,
       username: userData.name,
       totalCredits,
       workUnits,
       rewardAmount,
-      lastUpdated: new Date().toISOString()
+      lastUpdated: new Date().toISOString(),
+      warning: 'ENABLE_FAH_REWARDS is on. This does not prove the wallet owner controls the Folding@home account.',
     });
 
   } catch (error: any) {
@@ -160,7 +164,9 @@ router.get('/stats/:username', async (req: Request, res: Response) => {
       totalCredits: userData.score || 0,
       workUnits: userData.wus || 0,
       teams: userData.teams || [],
-      potentialReward: ((userData.score || 0) / 1000).toFixed(4) + ' FLKC'
+      potentialReward: '0 FLKC',
+      rewardsEnabled: fahRewardsEnabled(),
+      note: 'Folding@home points are not an FLKC balance. Username-to-wallet crediting is off unless ENABLE_FAH_REWARDS=true.',
     });
 
   } catch (error: any) {
@@ -181,8 +187,19 @@ router.get('/stats/:username', async (req: Request, res: Response) => {
 });
 
 router.get('/claims/:walletAddress', async (req: Request, res: Response) => {
+  const { walletAddress } = req.params;
+  if (!fahRewardsEnabled()) {
+    return res.json({
+      success: true,
+      rewardsEnabled: false,
+      walletAddress,
+      totalPendingReward: '0 FLKC',
+      claims: [],
+      message: FAH_REWARDS_DISABLED_ERROR,
+    });
+  }
+
   try {
-    const { walletAddress } = req.params;
 
     if (!walletAddress) {
       return res.status(400).json({
@@ -235,6 +252,14 @@ router.get('/claims/:walletAddress', async (req: Request, res: Response) => {
  * GET /api/fah/proof/:walletAddress/:fahUsername
  */
 router.get('/proof/:walletAddress/:fahUsername', async (req: Request, res: Response) => {
+  if (!fahRewardsEnabled()) {
+    return res.status(403).json({
+      success: false,
+      rewardsEnabled: false,
+      error: FAH_REWARDS_DISABLED_ERROR,
+    });
+  }
+
   try {
     const { walletAddress, fahUsername } = req.params;
 
@@ -277,22 +302,29 @@ router.get('/proof/:walletAddress/:fahUsername', async (req: Request, res: Respo
  * GET /api/fah/merkle-root
  */
 router.get('/merkle-root', async (req: Request, res: Response) => {
+  if (!fahRewardsEnabled()) {
+    return res.json({
+      success: true,
+      rewardsEnabled: false,
+      root: null,
+      message: FAH_REWARDS_DISABLED_ERROR,
+    });
+  }
+
   try {
     const currentRoot = merkleTreeManager.getCurrentRoot();
-    
     if (!currentRoot) {
-      // Build tree if not exists
-      const result = await merkleTreeManager.buildTree();
       return res.json({
         success: true,
-        root: result.root,
-        claimCount: result.claimCount,
-        message: 'Tree built for the first time'
+        rewardsEnabled: true,
+        root: null,
+        message: 'Tree has not been built. POST /api/fah/rebuild-tree with the admin API key.',
       });
     }
 
     return res.json({
       success: true,
+      rewardsEnabled: true,
       root: currentRoot
     });
   } catch (error: any) {
@@ -308,7 +340,15 @@ router.get('/merkle-root', async (req: Request, res: Response) => {
  * Rebuild Merkle tree (admin endpoint)
  * POST /api/fah/rebuild-tree
  */
-router.post('/rebuild-tree', async (req: Request, res: Response) => {
+router.post('/rebuild-tree', requireAdminKey, async (req: Request, res: Response) => {
+  if (!fahRewardsEnabled()) {
+    return res.status(403).json({
+      success: false,
+      rewardsEnabled: false,
+      error: FAH_REWARDS_DISABLED_ERROR,
+    });
+  }
+
   try {
     const result = await merkleTreeManager.buildTree();
     

@@ -338,9 +338,12 @@ class BackendClient:
                 log.info(
                     f"Result submitted — accepted={resp.get('accepted')}, "
                     f"valid={resp.get('validSignature')}, "
+                    f"rewardEligible={resp.get('rewardEligible')}, "
                     f"accuracy={metrics['accuracy']:.4f}, "
                     f"time={metrics['training_time_seconds']:.1f}s"
                 )
+                if resp.get("rewardNote"):
+                    log.info(resp.get("rewardNote"))
                 return True
             except requests.exceptions.RequestException as e:
                 wait = 2 ** attempt

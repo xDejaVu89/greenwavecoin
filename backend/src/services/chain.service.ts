@@ -20,6 +20,7 @@ const ESCROW_ABI = [
   'function setMerkleRoot(uint256 epoch, bytes32 root, uint256 total) external',
   'function merkleRoots(uint256 epoch) external view returns (bytes32)',
   'function epochTotals(uint256 epoch) external view returns (uint256)',
+  'function isClaimed(uint256 epoch, uint256 index) external view returns (bool)',
   'function owner() external view returns (address)',
   'event MerkleRootSet(uint256 indexed epoch, bytes32 root, uint256 total)',
 ];
@@ -45,6 +46,11 @@ export class ChainService {
 
   get isConfigured(): boolean {
     return !!(this.rpcUrl && this.privateKey && this.escrowAddress);
+  }
+
+  /** Read claimed bits without the treasury key. */
+  get canRead(): boolean {
+    return !!(this.rpcUrl && this.escrowAddress);
   }
 
   private connect(): void {
@@ -125,6 +131,19 @@ export class ChainService {
 
     console.log(`[CHAIN] Epoch ${epoch} root confirmed in block ${receipt.blockNumber}`);
     return tx.hash;
+  }
+
+  /**
+   * Read RewardEscrowV2.isClaimed. Does not send a transaction.
+   */
+  async isClaimed(epoch: number, index: number): Promise<boolean> {
+    if (!this.canRead) {
+      throw new Error('Chain reads are not configured. Set RPC_URL and ESCROW_ADDRESS.');
+    }
+    const provider = this.provider ?? new ethers.JsonRpcProvider(this.rpcUrl);
+    this.provider = provider;
+    const escrow = new ethers.Contract(this.escrowAddress, ESCROW_ABI, provider);
+    return Boolean(await escrow.isClaimed(epoch, index));
   }
 
   /**

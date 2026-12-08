@@ -12,7 +12,7 @@
     "test:gas": "REPORT_GAS=true hardhat test",
     "lint": "solhint 'contracts/**/*.sol'",
     "lint:fix": "solhint 'contracts/**/*.sol' --fix",
-    "slither": "docker run --rm -v %cd%:/project -w /project trailofbits/slither slither contracts/FolkCompute.sol || true",
+    "slither": "docker run --rm -v %cd%:/project -w /project trailofbits/slither slither contracts/FolkCompute.sol --exclude-dependencies --exclude-informational --exclude-optimization --exclude-low --fail-medium",
     "docs:dev": "cd docs && npx serve",
     "verify": "hardhat verify --network",
     "size": "hardhat size-contracts",

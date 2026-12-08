@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { stmts, deserializeResult } from '../db/database';
+import { normalizeWallet } from '../utils/wallet';
 
 export interface Task {
   id: string;
@@ -23,8 +24,17 @@ export interface TaskResult {
   signature: string;
   receivedAt: number;
   validSignature: boolean;
+  /** Included in an epoch only when true. Distinct from validSignature. */
+  rewardEligible?: boolean;
   metrics?: AIMetrics;
   config?: Record<string, unknown>;
+}
+
+export interface StoredResult {
+  inserted: boolean;
+  duplicate: boolean;
+  rewardEligible: boolean;
+  validSignature: boolean;
 }
 
 class TaskService {
@@ -54,18 +64,57 @@ class TaskService {
     };
   }
 
-  addResult(result: TaskResult): void {
-    stmts.insertResult.run({
-      id: result.id,
-      worker: result.worker,
-      hash: result.hash,
-      signature: result.signature,
-      valid_signature: result.validSignature ? 1 : 0,
-      metrics: result.metrics ? JSON.stringify(result.metrics) : null,
-      config: result.config ? JSON.stringify(result.config) : null,
-    });
-    // Mark the task as completed so it leaves the queue
+  addResult(result: TaskResult): StoredResult {
+    const wallet = normalizeWallet(result.worker);
+    if (!wallet) {
+      throw new Error('worker must be a valid Ethereum address');
+    }
+    const existing = stmts.getResultByTaskWorker.get(result.id, wallet) as {
+      reward_eligible?: number;
+      valid_signature?: number;
+    } | undefined;
+    if (existing) {
+      return {
+        inserted: false,
+        duplicate: true,
+        rewardEligible: existing.reward_eligible === 1,
+        validSignature: existing.valid_signature === 1,
+      };
+    }
+    try {
+      stmts.insertResult.run({
+        id: result.id,
+        worker: wallet,
+        hash: result.hash,
+        signature: result.signature,
+        valid_signature: result.validSignature ? 1 : 0,
+        reward_eligible: result.rewardEligible ? 1 : 0,
+        metrics: result.metrics ? JSON.stringify(result.metrics) : null,
+        config: result.config ? JSON.stringify(result.config) : null,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (message.includes('UNIQUE')) {
+        const row = stmts.getResultByTaskWorker.get(result.id, wallet) as {
+          reward_eligible?: number;
+          valid_signature?: number;
+        } | undefined;
+        return {
+          inserted: false,
+          duplicate: true,
+          rewardEligible: row?.reward_eligible === 1,
+          validSignature: row?.valid_signature === 1,
+        };
+      }
+      throw err;
+    }
     stmts.markTaskCompleted.run(result.id);
+    return {
+      inserted: true,
+      duplicate: false,
+      rewardEligible: Boolean(result.rewardEligible),
+      validSignature: result.validSignature,
+    };
   }
 
   getResults(): TaskResult[] {

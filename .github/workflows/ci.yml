@@ -59,13 +59,67 @@ jobs:
     - name: Run solidity linter
       run: npm run lint
 
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Use Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+        cache-dependency-path: backend/package-lock.json
+
+    - name: Install backend dependencies
+      run: npm ci
+
+    - name: Run backend tests
+      run: npm test
+
+    - name: Lint backend
+      run: npm run lint
+
   slither:
     name: Static Analysis (Slither)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run Slither (Docker)
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Use Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install contract dependencies
+        run: npm ci
+
+      - name: Compile contracts
+        run: npm run compile
+
+      - name: Install Slither
+        run: pip install slither-analyzer
+
+      # --fail-medium fails on medium and high. Informational, optimization, and low
+      # findings stay in the log and do not fail the build. Do not also pass
+      # --fail-high; current Slither rejects that combination.
+      - name: Run Slither
         run: |
-          docker run --rm -v ${{ github.workspace }}:/project -w /project trailofbits/slither slither contracts/FolkCompute.sol || true
-        # Note: Slither may report findings that need manual triage. This CI step is informational by default.
+          slither . \
+            --compile-force-framework hardhat \
+            --exclude-dependencies \
+            --exclude-informational \
+            --exclude-optimization \
+            --exclude-low \
+            --filter-paths "contracts/test" \
+            --fail-medium

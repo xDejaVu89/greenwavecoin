@@ -2,6 +2,23 @@
 
 Backend service for managing FolkCompute compute rewards, task distribution, and Merkle proof generation.
 
+## Operator notes
+
+The coordinator stores tasks and results in SQLite (`DB_PATH`, default `backend/data/flkc.db`).
+
+Set `ADMIN_API_KEY` and `WORKER_API_KEY` before starting. Workers already send `WORKER_API_KEY` (`worker.py` uses `Authorization: Bearer`, `flkc_worker_gui.py` uses `X-API-Key`). Both headers still work.
+
+`ENABLE_SELF_REPORTED_REWARDS` and `ENABLE_FAH_REWARDS` default off. Submissions are accepted, but epochs only pay rows with `reward_eligible = 1` that have a null `reward_epoch`. Each such row is paid once. Amounts are integer wei. Accuracy above 1 is rejected at the API and clamped if it is already in the database.
+
+Existing databases gain `reward_epoch`, `rewarded_at`, and `reward_eligible` on startup. Old rows are not marked eligible. To pay a backlog once:
+
+```sql
+UPDATE results SET reward_eligible = 1
+WHERE valid_signature = 1 AND reward_epoch IS NULL;
+```
+
+Confirm the pm2 process name with `pm2 ls` before restarting. `ecosystem.config.js` calls it `flkc-coordinator`; a live host may use another name.
+
 ## Features
 
 - **Task Queue Management**: Assign and track compute tasks
