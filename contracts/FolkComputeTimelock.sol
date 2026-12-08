@@ -13,6 +13,9 @@ import { UUPSUpgradeable } from "@openzeppelin/contracts-upgradeable/proxy/utils
  * - UUPS upgradeability
  */
 contract FolkComputeTimelock is TimelockControllerUpgradeable, UUPSUpgradeable {
+    /// @notice The caller tried to upgrade this timelock without going through its delay
+    error DirectUpgradeForbidden();
+
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
         _disableInitializers();
@@ -60,10 +63,16 @@ contract FolkComputeTimelock is TimelockControllerUpgradeable, UUPSUpgradeable {
     }
 
     /**
-     * @dev Function to upgrade the timelock implementation
-     * Can only be called through a timelock-delayed proposal
+     * @notice Authorize a UUPS upgrade only when the timelock is calling itself
+     * @dev `execute` performs an external call, so `msg.sender == address(this)` only after
+     *      a proposal has been scheduled and the delay has elapsed. Holding
+     *      {TIMELOCK_ADMIN_ROLE} on an EOA is not enough: that role can still manage
+     *      other roles, but it cannot skip the delay on an implementation upgrade.
+     * @param newImplementation The next implementation. The zero address is rejected.
      */
-    function _authorizeUpgrade(address newImplementation) internal override onlyRole(TIMELOCK_ADMIN_ROLE) {
-        // Only admin can upgrade through timelock
+    function _authorizeUpgrade(address newImplementation) internal view override {
+        // address(this) is the caller only when execute() calls back into this proxy
+        // after the scheduled delay. An admin EOA, even with TIMELOCK_ADMIN_ROLE, is not.
+        if (msg.sender != address(this) || newImplementation == address(0)) revert DirectUpgradeForbidden();
     }
 }

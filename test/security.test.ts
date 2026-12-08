@@ -126,12 +126,12 @@ describe("Security Tests", function () {
             const recipients = [user1.address, user2.address];
             const amounts = [ethers.parseEther("10"), ethers.parseEther("20")];
             
-            // Transfer using batch operation
+            // Batch transfers pay the same 0.3% fee as a normal transfer.
             await token.connect(deployer).batchTransfer(recipients, amounts);
-            
-            // Verify balances
-            expect(await token.balanceOf(user1.address)).to.equal(ethers.parseEther("10"));
-            expect(await token.balanceOf(user2.address)).to.equal(ethers.parseEther("20"));
+
+            const net = (amount: bigint) => amount - (amount * 30n) / 10000n;
+            expect(await token.balanceOf(user1.address)).to.equal(net(ethers.parseEther("10")));
+            expect(await token.balanceOf(user2.address)).to.equal(net(ethers.parseEther("20")));
         });
 
         it("should fail batch transfer with mismatched arrays", async function() {

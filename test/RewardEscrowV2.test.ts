@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import { ethers, upgrades } from "hardhat";
 import { MerkleTree } from "merkletreejs";
 import keccak256 from "keccak256";
 
@@ -19,14 +19,14 @@ describe("RewardEscrowV2 with SimpleStaking", function () {
 
   beforeEach(async () => {
     const Token = await ethers.getContractFactory("FolkCompute");
-    token = await Token.deploy();
-    await token.initializeWithSupply(
+    // Proxy: the implementation constructor disables initializers.
+    token = await upgrades.deployProxy(Token, [
       "FolkCompute",
       "FLKC",
       await owner.getAddress(),
       await owner.getAddress(),
       1_000_000
-    );
+    ], { initializer: "initializeWithSupply", kind: "uups" });
     const Staking = await ethers.getContractFactory("SimpleStaking");
     staking = await Staking.deploy(token.target, ethers.parseEther("100"));
     const Escrow = await ethers.getContractFactory("RewardEscrowV2");

@@ -13,11 +13,20 @@ import { Initializable } from "@openzeppelin/contracts-upgradeable/proxy/utils/I
 import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /**
- * @title FolkCompute (reconstructed)
- * @notice Minimal reconstructed token to restore compilation and provide stubs used in tests.
- * NOTE: This is an automated conservative reconstruction from corrupted sources. Behavioural
- * details (fees, staking distribution) may be simplified compared to the original. Use this
- * to run tests and iterate; replace with the authoritative source when available.
+ * @title FolkCompute (legacy fee-on-transfer token)
+ * @notice Reconstructed legacy token. This is not the fair-launch reward token.
+ *
+ * `initialize` / `initializeWithSupply` premint the full supply to `owner_`. That matches
+ * this legacy token and is not undone by an upgrade: `initializer` does not run again on a
+ * live proxy, and this contract has no further mint function. Do not deploy it as the
+ * fair-launch token. Use {FolkComputeReward}, which mints only for verified claims.
+ *
+ * The reconstruction may not match bytecode already deployed under the retired project.
+ * Diff storage against the live implementation before any upgrade. Upgrading a live proxy
+ * is a separate human-run step; this repository does not perform it.
+ *
+ * Storage: `emergencyPauser` is packed into the unused bytes of the `_inFeeDistribution`
+ * slot. Do not reorder state variables.
  */
 contract FolkCompute is
     Initializable,
@@ -44,6 +53,7 @@ contract FolkCompute is
     error InvalidFeeDistribution();
     error ETHTransferFailed();
     error TokenTransferFailed();
+    error UnauthorizedPause();
 
     // --- State (minimal for tests) ---
     /// @notice Whether the timelock governance is enabled
@@ -86,8 +96,12 @@ contract FolkCompute is
     /// @notice Portion of the fee to allocate to staking (basis points of fee)
     uint256 public stakingShare;
 
-    // Guard used to bypass flash-protection during internal fee distribution
+    // Guard used to bypass flash-protection during internal fee distribution.
+    // `emergencyPauser` is packed into the spare bytes of this slot. Do not insert
+    // another variable between them, and do not shrink `__gap` for this address.
     bool private _inFeeDistribution;
+    /// @notice Guardian that may pause transfers immediately. Unpause stays on the timelock.
+    address public emergencyPauser;
 
     // Events for state changes
     /// @notice Emitted when timelock governance is enabled
@@ -120,18 +134,27 @@ contract FolkCompute is
     /// @param to The recipient address
     /// @param amount The amount withdrawn
     event EmergencyWithdrawal(address indexed token, address indexed to, uint256 amount);
+    /// @notice Emitted when the emergency pauser is changed
+    /// @param pauser The new pauser, or the zero address to disable the fast pause
+    event EmergencyPauserUpdated(address indexed pauser);
 
     // Reserved storage gap for upgradeability (allows adding new variables in future implementations)
     // See OpenZeppelin upgradeable contract recommendations.
     uint256[50] private __gap;
 
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() {
+        _disableInitializers();
+    }
+
     // --- Initializer ---
     /**
      * @notice Initialize the FolkCompute token contract
-     * @dev Sets up all inherited contracts and mints initial supply
+     * @dev Legacy premine: mints 21,000,000 tokens to `owner_`. An upgrade cannot
+     *      reverse a supply that was already minted. Not the fair-launch path.
      * @param name_ The name of the token
      * @param symbol_ The symbol of the token
-     * @param owner_ The address that will receive initial supply and ownership
+     * @param owner_ The address that will receive the legacy premine and ownership
      * @param treasury_ The address that will receive treasury fee distributions
      */
     function initialize(
@@ -262,6 +285,17 @@ contract FolkCompute is
     }
 
     /**
+     * @notice Sets the guardian allowed to pause transfers without waiting for the timelock
+     * @dev Set this before `enableTimelock`, or later through the timelock. The zero address disables it.
+     *      Unpause is never granted to this address.
+     * @param pauser Guardian address, expected to be a multisig distinct from the timelock
+     */
+    function setEmergencyPauser(address pauser) external onlyOwner {
+        emergencyPauser = pauser;
+        emit EmergencyPauserUpdated(pauser);
+    }
+
+    /**
      * @notice Configures the maximum number of times an address can delegate
      * @dev Prevents delegation spamming attacks
      * @param _maxDelegations The maximum number of delegation operations allowed
@@ -317,17 +351,29 @@ contract FolkCompute is
     // --- Pause controls ---
     /**
      * @notice Pauses all token transfers
-     * @dev Only callable by timelock through governance
+     * @dev The emergency pauser can pause immediately. Before the timelock is enabled the
+     *      owner can pause. After `enableTimelock`, the timelock can still pause, but only
+     *      by executing a scheduled call. Unpause is not available on the fast path.
      */
-    function pause() external enforceTimelock {
+    function pause() external {
+        bool guardian = emergencyPauser != address(0) && msg.sender == emergencyPauser;
+        bool ownerBeforeTimelock = !timelockEnabled && msg.sender == owner();
+        bool timelockCall = timelockEnabled && msg.sender == timelock;
+        if (!guardian && !ownerBeforeTimelock && !timelockCall) revert UnauthorizedPause();
         _pause();
     }
 
     /**
      * @notice Unpauses token transfers
-     * @dev Only callable by timelock through governance
+     * @dev Before the timelock is enabled, only the owner. Afterwards, only the timelock,
+     *      so a compromised guardian cannot resume transfers.
      */
-    function unpause() external enforceTimelock {
+    function unpause() external {
+        if (timelockEnabled) {
+            if (msg.sender != timelock) revert UnauthorizedOperation();
+        } else if (msg.sender != owner()) {
+            revert UnauthorizedOperation();
+        }
         _unpause();
     }
 
@@ -379,20 +425,16 @@ contract FolkCompute is
     // --- Batch transfer helper used by tests ---
     /**
      * @notice Transfer tokens to multiple recipients in a single transaction
-     * @dev Bypasses fee logic to ensure exact amounts are delivered
+     * @dev Each leg is an ordinary transfer: the fee and the flash-loan limits apply.
+     *      There is no fee exemption and no access-control bypass.
      * @param recipients Array of recipient addresses
      * @param amounts Array of amounts corresponding to each recipient
      */
     function batchTransfer(address[] calldata recipients, uint256[] calldata amounts) external whenNotPaused {
         if (recipients.length != amounts.length) revert ArrayLengthMismatch();
-        
-        // Batch transfers bypass fee logic to ensure exact amounts are delivered
-        // This is an administrative/operational feature for efficient token distribution
-        _inFeeDistribution = true;
         for (uint256 i = 0; i < recipients.length; ++i) {
             _transfer(msg.sender, recipients[i], amounts[i]);
         }
-        _inFeeDistribution = false;
     }
 
     // --- Fee-aware transfer override ---
